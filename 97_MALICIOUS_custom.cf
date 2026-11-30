@@ -14,13 +14,13 @@ rawbody		KAM_OWAPHISH1	/http:\/\/.{5,30}\/owa\/service_directory\/settings\.php/
 score		KAM_OWAPHISH1	6.0
 describe	KAM_OWAPHISH1	Malicious: Rash of OWA setting change emails for phishing
 
-# EXE LINK (properly escaped extension + path boundary)
-uri             MALICIOUS_KAM_EXEURI      /\.(?:exe|msi)(?:[?#]|$)/i
+# EXE LINK (properly escaped extension + path boundary; \x23 avoids SA # comment truncation)
+uri             MALICIOUS_KAM_EXEURI      /\.(?:exe|msi)(?:[?\x23]|$)/i
 score           MALICIOUS_KAM_EXEURI      2.5
 describe        MALICIOUS_KAM_EXEURI      Malicious: EXE/MSI embedded link
 
 # COMPRESSED FILE LINK (escaped extension boundary, mild score)
-uri             MALICIOUS_KAM_PKURI      /\.(?:zip|rar|7z)(?:[?#]|$)/i
+uri             MALICIOUS_KAM_PKURI      /\.(?:zip|rar|7z)(?:[?\x23]|$)/i
 score           MALICIOUS_KAM_PKURI      0.5
 describe        MALICIOUS_KAM_PKURI      Compressed archive embedded link
 
@@ -44,11 +44,11 @@ uri            MALICIOUS_GENERIC_REDIR          /=https?(?:%3A|:)(?:%2F|\/){2}/i
 describe       MALICIOUS_GENERIC_REDIR          Embedded URL redirect parameter in hyperlink
 score          MALICIOUS_GENERIC_REDIR          1.0
 
-# High-abuse generic TLDs
-header 		__KAM_SOMETLD_ARE_BAD_TLD_FROM          From:addr =~ /\.(?:pw|stream|trade|bid|press|top|date)$/i
-uri		__KAM_SOMETLD_ARE_BAD_TLD_URI		/\.(?:pw|stream|trade|bid|press|top|date)(?:[\/:\?#]|$)/i
+# High-abuse generic TLDs (distinct subrule names avoid colliding with 56_KAM.cf)
+header 		__MALICIOUS_SOMETLD_ARE_BAD_TLD_FROM    From:addr =~ /\.(?:pw|stream|trade|bid|press|top|date)$/i
+uri		__MALICIOUS_SOMETLD_ARE_BAD_TLD_URI     /\.(?:pw|stream|trade|bid|press|top|date)(?:[\/:\?\x23]|$)/i
 
-meta		MALICIOUS_SOMETLD_ARE_BAD_TLD		(__KAM_SOMETLD_ARE_BAD_TLD_FROM || __KAM_SOMETLD_ARE_BAD_TLD_URI)
+meta		MALICIOUS_SOMETLD_ARE_BAD_TLD		(__MALICIOUS_SOMETLD_ARE_BAD_TLD_FROM || __MALICIOUS_SOMETLD_ARE_BAD_TLD_URI)
 describe 	MALICIOUS_SOMETLD_ARE_BAD_TLD         .stream, .trade, .pw, .top, .press, .bid & .date TLD Domain Abuse
 score 		MALICIOUS_SOMETLD_ARE_BAD_TLD         1.5
 

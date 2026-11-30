@@ -859,6 +859,7 @@ sub esp_amazonses_check {
   my $fid;
 
   # Change base64 chars that are not valid in dns records into "_", uid must be limited to chars permitted in dns records
+  $opts //= '';
   if($opts ne "md5") {
     $opts .= "nobase64";
   }
@@ -1327,6 +1328,7 @@ sub esp_msnd_check {
   my $uid;
 
   # Change "-" into "_", uid must be limited to chars permitted in dns records
+  $opts //= '';
   if($opts ne "md5") {
     $opts .= "nodash";
   }

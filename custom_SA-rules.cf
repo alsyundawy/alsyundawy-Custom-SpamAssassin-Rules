@@ -83,7 +83,7 @@ uri         PAGE_AD   /pagead\/iclk/i
 score       PAGE_AD   2.5
 describe    PAGE_AD   Google relay to spamvertized site
 
-uri         EXE_FILE   /\.exe(?:[?#\s"']|$)/i
+uri         EXE_FILE   /\.exe(?:[?\x23\s"']|$)/i
 score       EXE_FILE   4.5
 describe    EXE_FILE   Link directly referencing executable (.exe)
 

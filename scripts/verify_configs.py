@@ -101,8 +101,8 @@ for p in custom_cf:
     if_depth = 0
     in_else = False
     for i, raw in enumerate(p.read_text(errors="replace").splitlines(), 1):
-        s = raw.strip()
-        if not s or s.startswith("#"):
+        s = re.sub(r"(?<!\\)#.*$", "", raw.strip()).strip()
+        if not s:
             continue
         if re.match(r"^(?:ifplugin\b|if\s*\(|if\s+can\()", s):
             if_depth += 1
@@ -161,8 +161,7 @@ for p in custom_cf:
                     regex_list.append((p.name, i, name, pat))
             elif kw in ("body", "rawbody", "uri", "full", "ascii", "script"):
                 if not rest.startswith("eval:"):
-                    pat = re.sub(r"\s+#\s+.*$", "", rest)
-                    regex_list.append((p.name, i, name, pat))
+                    regex_list.append((p.name, i, name, rest))
             elif kw == "mimeheader":
                 mr = re.search(r"[!=]~\s*(.+)$", rest)
                 if mr:
@@ -195,8 +194,8 @@ cross_dups = [
 # Strictly resolve .pre loadplugin targets relative to ROOT (no basename fallback)
 for pre in pre_files:
     for i, raw in enumerate(pre.read_text(errors="replace").splitlines(), 1):
-        s = raw.strip()
-        if not s or s.startswith("#"):
+        s = re.sub(r"(?<!\\)#.*$", "", raw.strip()).strip()
+        if not s:
             continue
         m = re.match(r"^loadplugin\s+(\S+)(?:\s+(\S+))?", s)
         if m and m.group(2) and not (ROOT / m.group(2)).exists():
