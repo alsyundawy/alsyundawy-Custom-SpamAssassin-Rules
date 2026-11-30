@@ -141,10 +141,10 @@ Jalankan pemeriksaan SpamAssassin di server Linux / Proxmox Mail Gateway Anda:
 
 ```bash
 # 1. Lint konfigurasi penuh (wajib exit code 0 tanpa warning fatal)
-sudo spamassassin --lint
+sudo spamassassin --lint && echo "LINT_OK"
 
-# 2. Audit detail semua plugin & rules yang dimuat
-sudo spamassassin -D --lint 2>&1 | grep -iE 'warn:|error:|failed|cannot'
+# 2. Audit warning/error asli tanpa noise dbg: diag/spf
+sudo spamassassin -D --lint 2>&1 | grep -E '(^| )(warn|error):'
 
 # 3. Reload service spamd / Mail Gateway
 sudo systemctl restart spamassassin 2>/dev/null || sudo systemctl restart pmg-smtp-filter

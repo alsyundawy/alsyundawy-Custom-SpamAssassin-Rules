@@ -122,5 +122,5 @@ for legacy in "${deprecated_files[@]}"; do
 done
 
 echo "Deploy complete. Next, run:"
-echo "  spamassassin --lint"
-echo "  spamassassin -D --lint 2>&1 | grep -iE 'warn:|error:|failed|cannot'"
+echo "  spamassassin --lint && echo OK"
+printf '%s\n' "  spamassassin -D --lint 2>&1 | grep -E '(^| )(warn|error):'"
