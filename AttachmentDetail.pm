@@ -330,14 +330,22 @@ sub set_config {
 
 sub parsed_metadata {
     my ($self, $opts) = @_;
+    if ($HAS_EMAIL_MIME_CT) {
+        no strict 'refs';
+        local ${'Email::MIME::ContentType::STRICT_PARAMS'} = 0;
+        return $self->_parsed_metadata_impl($opts);
+    }
+    return $self->_parsed_metadata_impl($opts);
+}
+
+sub _parsed_metadata_impl {
+    my ($self, $opts) = @_;
     #@type Mail::SpamAssassin::PerMsgStatus
     my $pms = $opts->{permsgstatus};
     #@type Mail::SpamAssassin::Message
     my $msg = $pms->{msg};
     #@type Mail::SpamAssassin::Message::Node
     my $p;
-
-    local $Email::MIME::ContentType::STRICT_PARAMS = 0 if $HAS_EMAIL_MIME_CT;
 
     # gather info on attachments
     $pms->{'attachments'} = [];
