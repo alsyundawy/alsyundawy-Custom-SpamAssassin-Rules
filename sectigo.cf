@@ -1,0 +1,85 @@
+########################################################################
+# Sectigo / Comodo SSL Validation Whitelist (CIDR /24 ranges)
+########################################################################
+# — Whitelist by X-Spam-Relays-Untrusted (rdns / ip) —
+# Converted from invalid `whitelist_rcvd RULE host` directives into valid header rules.
+header OCSP_SECTIGO           X-Spam-Relays-Untrusted =~ /\brdns=ocsp\.sectigo\.com(?:\s|$)/i
+header OCSP_USERTRUST         X-Spam-Relays-Untrusted =~ /\brdns=ocsp\.usertrust\.com(?:\s|$)/i
+header OCSP_COMODOCA          X-Spam-Relays-Untrusted =~ /\brdns=ocsp\.comodoca\.com(?:\s|$)/i
+header CRL_SECTIGO            X-Spam-Relays-Untrusted =~ /\brdns=crl\.sectigo\.com(?:\s|$)/i
+header CRL_ENTERPRISE         X-Spam-Relays-Untrusted =~ /\brdns=crl\.enterprise\.sectigo\.com(?:\s|$)/i
+header CRT_SECTIGO            X-Spam-Relays-Untrusted =~ /\brdns=crt\.sectigo\.com(?:\s|$)/i
+header DCV_TRUST_PROVIDER_NET X-Spam-Relays-Untrusted =~ /\brdns=secure\.trust-provider\.net(?:\s|$)/i
+header DCV_TRUST_PROVIDER_COM X-Spam-Relays-Untrusted =~ /\brdns=secure\.trust-provider\.com(?:\s|$)/i
+header DCV_MAIL2_COMODOCA     X-Spam-Relays-Untrusted =~ /\brdns=mail2\.comodoca\.com(?:\s|$)/i
+header DCV_SECURE_COMODO      X-Spam-Relays-Untrusted =~ /\brdns=secure\.comodo\.com(?:\s|$)/i
+header DCV_WWW_COMODO         X-Spam-Relays-Untrusted =~ /\brdns=www\.comodo\.com(?:\s|$)/i
+header DCV_OPSMAIL_DC_SECTIGO X-Spam-Relays-Untrusted =~ /\brdns=opsmail\.dc\.sectigo\.com(?:\s|$)/i
+
+# Added all *.sectigo.com domains
+header SECTIGO_ALL            X-Spam-Relays-Untrusted =~ /\brdns=\S*\.sectigo\.com(?:\s|$)/i
+header SECTIGO_MAIN           X-Spam-Relays-Untrusted =~ /\brdns=sectigo\.com(?:\s|$)/i
+header SECTIGO_WWW            X-Spam-Relays-Untrusted =~ /\brdns=www\.sectigo\.com(?:\s|$)/i
+header SECTIGO_OCSP           X-Spam-Relays-Untrusted =~ /\brdns=ocsp\.sectigo\.com(?:\s|$)/i
+header SECTIGO_CRL            X-Spam-Relays-Untrusted =~ /\brdns=crl\.sectigo\.com(?:\s|$)/i
+header SECTIGO_API            X-Spam-Relays-Untrusted =~ /\brdns=api\.sectigo\.com(?:\s|$)/i
+header SECTIGO_PORTAL         X-Spam-Relays-Untrusted =~ /\brdns=portal\.sectigo\.com(?:\s|$)/i
+header SECTIGO_DCV            X-Spam-Relays-Untrusted =~ /\brdns=dcv\.sectigo\.com(?:\s|$)/i
+header SECTIGO_SECURE         X-Spam-Relays-Untrusted =~ /\brdns=secure\.sectigo\.com(?:\s|$)/i
+header SECTIGO_MAIL           X-Spam-Relays-Untrusted =~ /\brdns=mail\.sectigo\.com(?:\s|$)/i
+header SECTIGO_AVS            X-Spam-Relays-Untrusted =~ /\brdns=avs\.sectigo\.com(?:\s|$)/i
+
+# Added all *.trust-provider.com domains
+header TRUST_PROVIDER_ALL     X-Spam-Relays-Untrusted =~ /\brdns=\S*\.trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_MAIN    X-Spam-Relays-Untrusted =~ /\brdns=trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_WWW     X-Spam-Relays-Untrusted =~ /\brdns=www\.trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_SECURE  X-Spam-Relays-Untrusted =~ /\brdns=secure\.trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_API     X-Spam-Relays-Untrusted =~ /\brdns=api\.trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_MAIL    X-Spam-Relays-Untrusted =~ /\brdns=mail\.trust-provider\.com(?:\s|$)/i
+header TRUST_PROVIDER_DCV     X-Spam-Relays-Untrusted =~ /\brdns=dcv\.trust-provider\.com(?:\s|$)/i
+
+# Added all *.comodogroup.com domains
+header COMODOGROUP_ALL        X-Spam-Relays-Untrusted =~ /\brdns=\S*\.comodogroup\.com(?:\s|$)/i
+header COMODOGROUP_MAIN       X-Spam-Relays-Untrusted =~ /\brdns=comodogroup\.com(?:\s|$)/i
+header COMODOGROUP_WWW        X-Spam-Relays-Untrusted =~ /\brdns=www\.comodogroup\.com(?:\s|$)/i
+header COMODOGROUP_MAIL       X-Spam-Relays-Untrusted =~ /\brdns=mail\.comodogroup\.com(?:\s|$)/i
+header COMODOGROUP_SUPPORT    X-Spam-Relays-Untrusted =~ /\brdns=support\.comodogroup\.com(?:\s|$)/i
+header COMODOGROUP_API        X-Spam-Relays-Untrusted =~ /\brdns=api\.comodogroup\.com(?:\s|$)/i
+
+# — Whitelist by connecting IP CIDR /24 ranges —
+# OCSP/UserTrust (151.139.128.0/24)
+header IP_OCSP_USERTRUST_NET  X-Spam-Relays-Untrusted =~ /\bip=151\.139\.128\.\d{1,3}(?:\s|$)/
+
+# CRL (Sectigo network)
+header IP_CRL_SECTIGO_NET     X-Spam-Relays-Untrusted =~ /\bip=91\.199\.212\.\d{1,3}(?:\s|$)/
+
+# DCV Challenges:
+# - 91.199.212.0/24 (Sectigo primary range)
+# - 91.212.12.0/24 (Sectigo alternative range)
+header IP_DCV_SECTIGO_NET     X-Spam-Relays-Untrusted =~ /\bip=91\.199\.212\.\d{1,3}(?:\s|$)/
+header IP_DCV_SECTIGO_ALT     X-Spam-Relays-Untrusted =~ /\bip=91\.212\.12\.\d{1,3}(?:\s|$)/
+
+# Added additional Sectigo IP ranges
+# - 151.139.0.0/24 (Additional Sectigo services range)
+# - 194.9.76.0/24 (Sectigo European infrastructure)
+header IP_SECTIGO_SERVICES    X-Spam-Relays-Untrusted =~ /\bip=151\.139\.0\.\d{1,3}(?:\s|$)/
+header IP_SECTIGO_EU          X-Spam-Relays-Untrusted =~ /\bip=194\.9\.76\.\d{1,3}(?:\s|$)/
+# - 148.163.146.0/24 (Additional Sectigo network range)
+header IP_SECTIGO_NET_1       X-Spam-Relays-Untrusted =~ /\bip=148\.163\.146\.\d{1,3}(?:\s|$)/
+# - 48.163.142.0/24 (Preserved IP pattern from original config)
+header IP_SECTIGO_NET_2       X-Spam-Relays-Untrusted =~ /\bip=48\.163\.142\.\d{1,3}(?:\s|$)/
+
+########################################################################
+# Force these rules to give a large negative score, so mail is never
+# rejected due to SpamAssassin once matched.
+########################################################################
+meta   SSL_WHITELISTED  ( OCSP_SECTIGO || OCSP_USERTRUST || OCSP_COMODOCA || CRL_SECTIGO || CRL_ENTERPRISE || CRT_SECTIGO || DCV_TRUST_PROVIDER_NET || DCV_TRUST_PROVIDER_COM || DCV_MAIL2_COMODOCA || DCV_SECURE_COMODO || DCV_WWW_COMODO || DCV_OPSMAIL_DC_SECTIGO || IP_OCSP_USERTRUST_NET || IP_CRL_SECTIGO_NET || IP_DCV_SECTIGO_NET || IP_DCV_SECTIGO_ALT || SECTIGO_ALL || SECTIGO_MAIN || SECTIGO_WWW || SECTIGO_OCSP || SECTIGO_CRL || SECTIGO_API || SECTIGO_PORTAL || SECTIGO_DCV || SECTIGO_SECURE || SECTIGO_MAIL || SECTIGO_AVS || TRUST_PROVIDER_ALL || TRUST_PROVIDER_MAIN || TRUST_PROVIDER_WWW || TRUST_PROVIDER_SECURE || TRUST_PROVIDER_API || TRUST_PROVIDER_MAIL || TRUST_PROVIDER_DCV || COMODOGROUP_ALL || COMODOGROUP_MAIN || COMODOGROUP_WWW || COMODOGROUP_MAIL || COMODOGROUP_SUPPORT || COMODOGROUP_API || IP_SECTIGO_SERVICES || IP_SECTIGO_EU || IP_SECTIGO_NET_1 || IP_SECTIGO_NET_2 )
+# Optimized score to ensure all Sectigo emails pass through
+score  SSL_WHITELISTED  -100.0
+
+# Additional optimizations
+# Set priority level high to process these rules early
+priority SSL_WHITELISTED 100
+
+# Add logging for monitoring (built-in SA template tag instead of non-existent _SSL_WHITELISTED_)
+add_header all Sectigo-SSL-Status _TESTSSCORES(, )_

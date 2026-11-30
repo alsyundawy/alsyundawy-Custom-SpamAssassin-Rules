@@ -1,0 +1,54 @@
+name: SpamAssassin Rules & Plugin Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Static Config, Regex & Plugin Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SpamAssassin, ShellCheck, and Perl test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y spamassassin shellcheck
+
+      - name: Check deploy.sh syntax and ShellCheck
+        run: |
+          shellcheck -s bash deploy.sh
+          bash -n deploy.sh
+          ./deploy.sh --dry-run >/dev/null
+
+      - name: Check Perl plugin syntax across root and plugins/
+        run: |
+          fail=0
+          for f in *.pm plugins/*.pm plugins/optional/*.pm; do
+            perl -I. -cw "$f" || fail=1
+          done
+          exit "$fail"
+
+      - name: Run static config, CWE-290, and Perl qr// regex audit
+        run: python3 scripts/verify_configs.py
+
+      - name: Stage ruleset and run spamassassin --lint
+        run: |
+          stage_dir="$(mktemp -d)"
+          trap 'rm -rf "$stage_dir"' EXIT
+          ./deploy.sh --target "$stage_dir"
+          for ex in *.cf.example; do
+            cp "$ex" "$stage_dir/${ex%.example}"
+          done
+          # Runner apt package may ship SpamAssassin 4.0.0; disable core plugins absent from installed version
+          if ! perl -MMail::SpamAssassin::Plugin::Redirectors -e 1 2>/dev/null; then
+            sed -i 's/^loadplugin Mail::SpamAssassin::Plugin::Redirectors/# loadplugin Mail::SpamAssassin::Plugin::Redirectors/' "$stage_dir/v402.pre"
+          fi
+          spamassassin -x --siteconfigpath="$stage_dir" --lint

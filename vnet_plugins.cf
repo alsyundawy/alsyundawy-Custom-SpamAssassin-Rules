@@ -1,0 +1,19 @@
+
+### POSITIVE SCORES (SPAM)
+### Score 3 points to mail when return-path and from are not the same supports SRS and newsletters
+
+loadplugin FromIsNotReturnPath plugins/FromIsNotReturnPath.pm
+ifplugin FromIsNotReturnPath
+header FROM_NOT_RETURN_PATH eval:check_for_from_is_not_return_path()
+score FROM_NOT_RETURN_PATH 1.2
+describe FROM_NOT_RETURN_PATH From does not match Return-Path while supporting SRS and newsletters
+endif
+
+loadplugin FromNameIsSpoofedEmail plugins/FromNameIsSpoofedEmail.pm
+ifplugin FromNameIsSpoofedEmail
+header FROM_NAME_SPOOFED_EMAIL eval:check_for_from_name_is_not_spoofed_email()
+score FROM_NAME_SPOOFED_EMAIL 3.5
+describe FROM_NAME_SPOOFED_EMAIL MIME From display name contains an email address differing from actual From address
+endif
+
+

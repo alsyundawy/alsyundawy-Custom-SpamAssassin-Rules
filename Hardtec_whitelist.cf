@@ -1,0 +1,10 @@
+# Hardened Hardtec Welcomelist (CWE-290 fix: require exact domain + SPF/DKIM pass instead of unanchored -150 From match)
+header          __HARDTEC_POSTO_FROM From:addr =~ /\@postobrasilia\.net$/i
+meta            HARDTEC_WHITELIST (__HARDTEC_POSTO_FROM && (SPF_PASS || DKIM_VALID_AU))
+describe        HARDTEC_WHITELIST Authenticated mail from postobrasilia.net
+score           HARDTEC_WHITELIST -15.0
+
+header          __HARDTEC_AGCO_FROM From:addr =~ /\@agcocorp\.com$/i
+meta            HARDTEC_WHITELIST1 (__HARDTEC_AGCO_FROM && (SPF_PASS || DKIM_VALID_AU))
+describe        HARDTEC_WHITELIST1 Authenticated mail from agcocorp.com
+score           HARDTEC_WHITELIST1 -15.0

@@ -1,0 +1,15 @@
+header RCVD_IN_zen_RBL eval:check_rbl('zen', 'zen.spamhaus.org')
+describe RCVD_IN_zen_RBL Received via a relay listed by Spamhaus ZEN
+tflags RCVD_IN_zen_RBL net
+
+header RCVD_IN_zen_RELAY eval:check_rbl_results_for('zen', '127.0.0.2')
+describe RCVD_IN_zen_RELAY zen: relay ip is convicted spammer
+tflags RCVD_IN_zen_RELAY net
+
+score RCVD_IN_zen_RBL 1.00
+score RCVD_IN_zen_RELAY 3.00
+
+header RCVD_IN_zen_HOP eval:check_rbl('zen-notfirsthop', 'zen.spamhaus.org')
+describe RCVD_IN_zen_HOP Received via a relay listed by Spamhaus ZEN
+tflags RCVD_IN_zen_HOP net
+score RCVD_IN_zen_HOP 1.00

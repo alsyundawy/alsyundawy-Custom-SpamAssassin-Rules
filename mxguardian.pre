@@ -1,0 +1,11 @@
+# MXGuardian SpamAssassin Addon Plugins (verified SA 4.0.2 & pure-Perl compatible)
+# Note: Place AttachmentDetail.pm, ScriptInfo.pm, and ASCII.pm alongside Esp.pm in /etc/mail/spamassassin/.
+# AttachmentDetail MUST be loaded before ScriptInfo (provides parsed MIME attachment metadata).
+
+loadplugin Mail::SpamAssassin::Plugin::AttachmentDetail AttachmentDetail.pm
+loadplugin Mail::SpamAssassin::Plugin::ScriptInfo ScriptInfo.pm
+loadplugin Mail::SpamAssassin::Plugin::ASCII ASCII.pm
+
+# Optional PDFInfo2 (do NOT enable unless Crypt::RC4, Crypt::Mode::CBC, and Convert::Ascii85 are installed):
+# Built-in Mail::SpamAssassin::Plugin::PDFInfo is already active in v341.pre with zero extra dependencies.
+# loadplugin Mail::SpamAssassin::Plugin::PDFInfo2 PDFInfo2.pm

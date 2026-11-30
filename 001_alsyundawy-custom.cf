@@ -1,0 +1,294 @@
+# Optimized SpamAssassin Custom Rules (Global + Indonesia, Tuned Low-FP)
+# Last updated: 2026-04
+# Author: HARRY DERTIN SUTISNA
+# Notes:
+#  - Configure spamc/spamd max-size separately (spamc -s / spamd options). local.cf does not reliably control client max-size.
+#  - Always run: sa-compile && sa-update && systemctl restart spamassassin after changes.
+#  - Test new rules with: spamassassin -t < sample.eml > report.txt
+
+# --------------------------
+# === SETTINGS & TUNING ===
+# --------------------------
+
+# NOTE: spamc/spamd control max message size (spamc -s). Many distributions ignore 'maxsize' in local.cf.
+# maxsize 50000000         # <-- keep commented: set max-size at spamc/spamd level instead (e.g. spamc -s 50000000).
+
+# Enable Bayes and DNSBL usage
+use_bayes 1
+bayes_auto_learn 1
+bayes_ignore_header X-Spam-Flag
+
+# DNSBL/URIBL queries are controlled globally via skip_rbl_checks and stock/custom eval/urirhssub rules.
+skip_rbl_checks 0
+
+required_score 5.0
+report_safe 1
+
+# --------------------------
+# === BASIC CHARACTERISTICS ===
+# --------------------------
+
+# Require multiple long uppercase tokens (avoid FP on single acronyms like BPJS, NPWP, HTTP)
+body __CAPS_WORD_MULTI /\b[A-Z]{5,}\b/
+tflags __CAPS_WORD_MULTI multiple maxhits=6
+meta CAPS_WORDS (__CAPS_WORD_MULTI >= 5)
+score CAPS_WORDS 1.2
+describe CAPS_WORDS Excessive long capitalized words (5+ occurrences of 5+ chars)
+
+# Modern HTML newsletters and transactional emails legitimately have 4-10 links (logos, social icons, unsubscribe).
+body __MANY_LINKS_HIT /https?:\/\/[^\s"'<>]{12,}/
+tflags __MANY_LINKS_HIT multiple maxhits=15
+meta MANY_LINKS (__MANY_LINKS_HIT >= 12)
+score MANY_LINKS 1.5
+describe MANY_LINKS High density of HTTP/HTTPS URLs (>= 12 occurrences)
+
+# New: Blob URL detection
+body BLOB_URL /blob:https?:\/\/[^\s]+/i
+score BLOB_URL 3.5
+describe BLOB_URL Suspicious Blob URL (used in evasion techniques)
+
+# --------------------------
+# === SUBJECT PATTERNS ===
+# --------------------------
+
+# Scoped to high-signal promotional/scam subject phrases (removed standalone common words like offer, priority, bpjs, free, discount)
+header SUBJECT_SUSPICIOUS Subject =~ /(?i)\b(?:you(?:'ve| have) won|act now!?|100%\s*free|money\s*back guarantee|gratis\s*100%|selamat\s+menang|hadiah\s+tunai|undian\s+berhadiah|agen\s+pulsa|cepat\s+kaya|peluang\s+usaha\s+rumahan|klaim\s+hadiah)\b/
+score SUBJECT_SUSPICIOUS 2.0
+describe SUBJECT_SUSPICIOUS Promotional or scam phrases in subject
+
+header EXCESS_EXCLAMATION Subject =~ /!{3,}/
+score EXCESS_EXCLAMATION 1.0
+describe EXCESS_EXCLAMATION Three or more exclamation points
+
+header ALL_CAPS_SUBJECT Subject =~ /^[^a-z]*[A-Z][^a-z]*$/
+score ALL_CAPS_SUBJECT 1.5
+describe ALL_CAPS_SUBJECT All-caps subject line
+
+# Crypto + Urgency (subject)
+header CRYPTO_SUBJ1 Subject =~ /(?i)\b(?:bitcoin|ethereum|crypto|blockchain|binance|coinbase|nft|safemoon|dogelon|shiba|solana|cardano|polkadot|avalanche|matic|polygon|bnb|usdt|usdc)\b/
+header CRYPTO_SUBJ2 Subject =~ /(?i)\b(?:invest|profit|earn|mining|trading|exchange|wallet|guarantee|no risk|passive income|daily return|yield farming|airdrop|token launch)\b/
+meta CRYPTO_SUBJECT (CRYPTO_SUBJ1 && CRYPTO_SUBJ2)
+score CRYPTO_SUBJECT 2.5
+describe CRYPTO_SUBJECT Crypto investment lure in subject
+
+header URGENT_SUBJ Subject =~ /(?i)\b(?:urgent|immediate|action required|verify|confirm|secure|update|suspend|locked|blocked|deactivated|compromised)\b/
+score URGENT_SUBJ 1.0
+describe URGENT_SUBJ Urgent action required in subject
+
+header SURVEY_SUBJ Subject =~ /(?i)\b(?:win a gift card|claim your prize|congratulations you won|cash reward|bonus payout)\b/
+score SURVEY_SUBJ 1.5
+describe SURVEY_SUBJ Prize or giveaway lure in subject
+
+# AI-generated cold-outreach subject patterns
+header __AI_SUBJECT_INTRO Subject =~ /(?i)\b(?:I noticed|I came across|I found|exclusive access|partnership opportunity)\b/
+header __AI_SUBJECT_TARGET Subject =~ /(?i)\b(?:business|profile|website|company)\b/
+meta AI_SUBJECT (__AI_SUBJECT_INTRO && __AI_SUBJECT_TARGET)
+score AI_SUBJECT 1.2
+describe AI_SUBJECT Cold-outreach subject pattern (personalized outreach)
+
+# Seasonal phishing/promo indicator (merged from alsyundawy-custom.cf)
+header SEASONAL_SALE Subject =~ /(?i)\b(?:black friday|cyber monday|christmas sale|harbolnas)\b/
+score SEASONAL_SALE 0.4
+describe SEASONAL_SALE Seasonal promotional keywords in subject
+
+# --------------------------
+# === SENDER / BRAND SPOOFING ===
+# --------------------------
+
+header FROM_BAD_DOMAIN From =~ /@(?:example\.com|spammer\.com|junkmail\.com|malicious\.com|another-spammer\.com|.*phishing\.id|.*fake\.id|.*scam\.id|.*spam\.id)$/i
+score FROM_BAD_DOMAIN 4.5
+describe FROM_BAD_DOMAIN Known spam domain (explicit list)
+
+# Targeted to fake verification/impersonation prefixes instead of normal noreply@/support@/info@/billing@
+header FROM_SUSPICIOUS_EMAIL From:addr =~ /^(?:verify-?account|account-?security|urgent-?support|helpdesk-?verify|cs-?resmi|security-?alert-?team)\@/i
+score FROM_SUSPICIOUS_EMAIL 2.0
+describe FROM_SUSPICIOUS_EMAIL Suspicious verification or spoofed support sender address
+
+# Brand impersonation (detect support@paypal-like bait; also exclude DKIM-authenticated brand subdomains)
+header BRAND_HEADER From =~ /(?i)^(?:"?[^"]+"?\s*)?<(?:(?:support|service|security|account|billing|team|no-reply|help|info)\@)/
+header SPOOF_DOMAIN Subject =~ /(?i)\b(?:paypal|apple|amazon|microsoft|google|facebook|netflix|visa|mastercard|western union|moneygram)\b/
+header LEGIT_DOMAIN From =~ /(?i)\@(?:[a-z0-9-]+\.)*(?:paypal\.com|apple\.com|amazon\.com|microsoft\.com|google\.com|fb\.com|facebookmail\.com|netflix\.com|visa\.com|mastercard\.com)>?\s*$/
+meta BRAND_SPOOF (BRAND_HEADER && SPOOF_DOMAIN && !LEGIT_DOMAIN && URGENT_SUBJ)
+score BRAND_SPOOF 3.5
+describe BRAND_SPOOF Likely brand impersonation with urgent lure
+
+# Indonesia-specific spoofing (banks and government)
+header __ID_BANK_MENTION From =~ /(?i)\b(?:bank\s*(?:mandiri|bca|bni|bri|cimb|danamon|permata|maybank|ocbc|panin|btn|bjb|btpn|jago)|seabank)\b/
+header __ID_BANK_LEGIT From:addr =~ /\@(?:[a-z0-9-]+\.)*(?:bankmandiri\.co\.id|bca\.co\.id|klikbca\.com|bni\.co\.id|bri\.co\.id|cimbniaga\.co\.id|danamon\.co\.id|permatabank\.co\.id|maybank\.co\.id|ocbc\.id|ocbcnisp\.com|panin\.co\.id|btn\.co\.id|bankbjb\.co\.id|btpn\.com|smbci\.com|jago\.com|seabank\.co\.id)$/i
+meta ID_BANK_SPOOF (__ID_BANK_MENTION && !__ID_BANK_LEGIT)
+score ID_BANK_SPOOF 3.5
+describe ID_BANK_SPOOF Indonesian bank display-name or lookalike domain spoof
+
+header ID_GOV_SPOOF From =~ /(?i)(?:\@(?:[a-z0-9-]+\.)*(?:pajak|kemenkeu|bpjs|kemendagri|kemkes|kemendikbud|bnpt)[a-z0-9-]*\.(?!go\.id\b)[a-z]{2,}|\@(?:[a-z0-9-]+\.)*go\.id\.(?:com|net|org|xyz|top|site|online))/i
+header ID_GOV_LEGIT From:addr =~ /\@(?:[a-z0-9-]+\.)*go\.id$/i
+meta ID_GOV_IMPERSONATION (ID_GOV_SPOOF && !ID_GOV_LEGIT)
+score ID_GOV_IMPERSONATION 4.5
+describe ID_GOV_IMPERSONATION Indonesian government domain lookalike/spoof
+
+# --------------------------
+# === BODY CONTENT PATTERNS ===
+# --------------------------
+
+body SUSPICIOUS_TEXT /(?i)\b(?:act now|claim your prize|get paid daily|be your own boss|big bucks|tanpa agunan|bebas biaya admin|kirim biodata lengkap|komisi tinggi tanpa modal|usaha sampingan menggiurkan|duit cepat cair|hasil instan|jaminan uang kembali 100%)\b/
+score SUSPICIOUS_TEXT 2.5
+describe SUSPICIOUS_TEXT Unsolicited marketing or phishing lure phrases
+
+# High-confidence Indonesian spam/scam phrases (removed standalone "penawaran", "pelatihan", "seminar", "gratis", "diskon", "bpjs")
+body INDONESIAN_SPAM /(?i)\b(?:cairkan\s+dana|kesempatan\s+emas|penawaran\s+terbatas\s+hari\s+ini|daftar\s+sekarang\s+gratis|duit\s+tunai\s+langsung|kredit\s+murah\s+tanpa\s+survei|klik\s+link\s+dibawah\s+ini|selamat\s+anda\s+terpilih)\b/
+score INDONESIAN_SPAM 2.5
+describe INDONESIAN_SPAM Indonesian spam/scam call-to-action phrases
+
+body INDONESIAN_SPAM_EXT /(?i)\b(?:hadiah\s+undian|pemenang\s+beruntung|transfer\s+sekarang\s+juga|segera\s+klaim\s+hadiah|akun\s+anda\s+akan\s+ditangguhkan|konfirmasi\s+rekening\s+sekarang)\b/
+score INDONESIAN_SPAM_EXT 2.0
+describe INDONESIAN_SPAM_EXT High-urgency Indonesian scam phrases
+
+# Crypto Scam body composite
+body CRYPTO_BODY1 /(?i)\b(?:cryptocurrency|bitcoin|ethereum|dogecoin|shiba inu|altcoin|blockchain|web3|safemoon|defi|yield farming|liquidity pool|staking)\b/
+body CRYPTO_BODY2 /(?i)\b(?:\d{1,3}%\s*(?:daily|weekly|monthly)|passive income|no risk|guaranteed return|double your money|high yield|low risk)\b/
+meta CRYPTO_BODY_SCAM (CRYPTO_BODY1 && CRYPTO_BODY2)
+score CRYPTO_BODY_SCAM 3.0
+describe CRYPTO_BODY_SCAM Crypto investment scam phrases in body
+
+# Cold-outreach LLM patterns (kept mild to avoid FP on polite business intros)
+body AI_GEN1 /(?i)\b(?:I noticed that you|I came across your|I found your (?:website|profile|business|company|startup)|We noticed your interest)\b/
+body AI_GEN2 /(?i)\b(?:I (?:thought|believe) (?:we|you) might be interested|I wanted to (?:reach out|inquire|connect)|This is a perfect match for your needs)\b/
+body AI_GEN3 /(?i)\b(?:Let me know if you(?:'|’)re interested|I look forward to your (?:response|reply))\b/
+meta AI_GEN_SPAM (AI_GEN1 && AI_GEN2 && AI_GEN3)
+score AI_GEN_SPAM 1.2
+describe AI_GEN_SPAM Cold-outreach template phrases (AI/mass prospecting)
+
+# MFA fatigue / OTP abuse
+body __MFA_FATIGUE_ACTION /(?i)\b(?:approve|deny|verify|confirm) this (?:sign-?in|login|access) attempt\b/
+body __MFA_FATIGUE_CONTEXT /(?:push notification|authentication request|security alert)/i
+meta MFA_FATIGUE (__MFA_FATIGUE_ACTION && __MFA_FATIGUE_CONTEXT)
+score MFA_FATIGUE 1.5
+describe MFA_FATIGUE Push notification fatigue tactic
+
+# Deepfake voice/video / urgent family scams
+body VOICE_SCAM1 /(?i)\b(?:voice clone|voice cloning|deepfake)\b/
+body VOICE_SCAM2 /(?i)\b(?:urgent|emergency|grandchild|arrested|in trouble|send money now|need money now)\b/
+meta VOICE_SCAM (VOICE_SCAM1 && VOICE_SCAM2)
+score VOICE_SCAM 3.0
+describe VOICE_SCAM Deepfake voice/video social engineering lure
+
+# QR-code phishing (quishing) - require explicit QR scan + urgent credential/claim action
+body __QR_TEXT /(?i)\b(?:scan|pindai)\s*(?:the\s*)?(?:kode\s*)?QR\s*(?:code)?\b/
+body __QR_VERIFY /(?i)\b(?:verifikasi|konfirmasi|authenticate|re-?authenticate|expired|kadaluarsa|suspend|klaim)\s*(?:akun|identitas|account|access|login)?\b/
+rawbody __QR_IMG_ATT /Content-Type:\s*(?:application\/pdf|image\/(?:png|jpeg|gif|webp))/i
+meta QR_PHISHING (__QR_TEXT && __QR_VERIFY && __QR_IMG_ATT)
+score QR_PHISHING 2.8
+describe QR_PHISHING QR code phishing lure (scan QR + credential/claim urgency)
+
+# Google Translate phishing redirector abuse
+body GOOGLE_TRANSLATE_PHISH /https?:\/\/translate\.google\.(?:com|co\.id|co\.uk|de|fr|es|it|jp|cn|ru)\/translate\?[^\s"']*u(?:rl)?=/i
+score GOOGLE_TRANSLATE_PHISH 3.5
+describe GOOGLE_TRANSLATE_PHISH Google Translate phishing redirector abuse
+
+# Indonesian Government relief scams (scoped to claim/lure phrases rather than ordinary BPJS/COVID mentions)
+body SCAM_GOV /(?i)\b(?:bantuan\s+sosial\s+cair|bansos\s+(?:tunai|resmi).*klaim|pencairan\s+dana\s+(?:bansos|blt|hibah)|daftar\s+prakerja\s+via\s+link|dana\s+hibah\s+pemerintah\s+cair)\b/
+score SCAM_GOV 3.5
+describe SCAM_GOV Indonesian government relief / bansos scam lure
+
+# Marketplace spoofing (require non-official sender domain when invoking urgency + marketplace name)
+body ID_ECOM1 /(?i)\b(?:tokopedia|shopee|lazada|blibli|bukalapak|tiktok shop|indodax)\b/
+body ID_ECOM2 /(?i)\b(?:akun\s+(?:diblokir|dibekukan|terkendala)|verifikasi\s+ulang\s+akun|limit\s+transaksi\s+ditangguhkan|klaim\s+kompensasi)\b/
+header __ID_ECOM_LEGIT From:addr =~ /\@(?:[a-z0-9-]+\.)*(?:tokopedia\.com|shopee\.co\.id|shopee\.com|lazada\.co\.id|blibli\.com|bukalapak\.com|tiktok\.com|indodax\.com)$/i
+meta ID_ECOMMERCE_SCAM (ID_ECOM1 && ID_ECOM2 && !__ID_ECOM_LEGIT)
+score ID_ECOMMERCE_SCAM 3.0
+describe ID_ECOMMERCE_SCAM E-commerce phishing scam spoofing Indonesian marketplace urgency
+
+# WhatsApp / messaging links (only suspicious in unsolicited mail context; keep mild)
+body WA_LINK /https?:\/\/(?:wa\.me|web\.whatsapp\.com|chat\.whatsapp\.com)\/\d{6,}/i
+score WA_LINK 0.8
+describe WA_LINK Direct WhatsApp messaging link
+
+# Pinjol (online loan) patterns
+body ID_PINJOL_SPAM /(?i)\b(?:pinjaman\s*(?:online|cepat|mudah|instan|tanpa agunan|tanpa jaminan)|kredit\s*(?:online|cepat|kilat|mudah|tanpa slip gaji|tanpa npwp)|dana\s*(?:cepat|tunai|darurat|kilat)|pinjol|uang cepat|duit tunai|kredit tanpa kartu kredit)\b/
+score ID_PINJOL_SPAM 2.8
+describe ID_PINJOL_SPAM Pinjaman online / pinjol scam phrases
+
+# Calendar phishing - require suspicious external lure or ICS + urgent action (avoid FP on Agoda/Flight/Meeting bookings)
+body __CALENDAR_PHISH_TEXT /(?i)\b(?:calendar invite.*(?:verify|password|login)|(?:re-?authenticate|confirm)\s+your\s+(?:calendar|meeting)\s+(?:access|invite))\b/
+uri __CALENDAR_PHISH_URI /^https?:\/\//i
+ifplugin Mail::SpamAssassin::Plugin::MIMEHeader
+mimeheader __CALENDAR_PHISH_MIME Content-Type =~ /text\/calendar/i
+meta CALENDAR_PHISH (__CALENDAR_PHISH_TEXT && (__CALENDAR_PHISH_URI || __CALENDAR_PHISH_MIME))
+else
+meta CALENDAR_PHISH (__CALENDAR_PHISH_TEXT && __CALENDAR_PHISH_URI)
+endif
+score CALENDAR_PHISH 2.5
+describe CALENDAR_PHISH Suspicious calendar invite phishing lure
+
+# --------------------------
+# === ATTACHMENTS & FILES ===
+# --------------------------
+
+# Flag dangerous executable/script attachments
+mimeheader ATTACHMENT_BAD Content-Disposition =~ /attachment;.*filename=.*\.(?:exe|scr|bat|cmd|msi|com|pif|vbs|vbe|js|jse|wsf|wsh|dll|lnk|ps1|jar|iso|img|sh|apk|dmg|bin|run|hta)(?:["'\s;]|$)/i
+score ATTACHMENT_BAD 5.0
+describe ATTACHMENT_BAD Unsafe executable/script attachment types
+
+# Office documents with macros ONLY (do NOT match standard docx/xlsx/pptx openxmlformats MIME types)
+rawbody __OLE_MACRO_RAW /\bvbaProject\.bin\b|\bMACRO\s*\(|\boleObject\d*\.bin\b/i
+ifplugin Mail::SpamAssassin::Plugin::MIMEHeader
+mimeheader __OLE_MACRO_MIME Content-Type =~ /application\/vnd\.ms-(?:word|excel|powerpoint)\.[a-z.]*macroEnabled|filename=.*\.(?:docm|xlsm|pptm|dotm|xltm)(?:["'\s;]|$)/i
+mimeheader __OLE_MACRO_DISP Content-Disposition =~ /filename=.*\.(?:docm|xlsm|pptm|dotm|xltm)(?:["'\s;]|$)/i
+meta OLE_MACRO (__OLE_MACRO_MIME || __OLE_MACRO_DISP || __OLE_MACRO_RAW)
+else
+meta OLE_MACRO __OLE_MACRO_RAW
+endif
+score OLE_MACRO 4.5
+describe OLE_MACRO Macro-enabled Office document or embedded VBA/OLE macro
+
+# Password-protected PDF attachments paired with password hint in unauthenticated/phishing mail
+ifplugin Mail::SpamAssassin::Plugin::MIMEHeader
+mimeheader __ENCRYPTED_PDF_TYPE Content-Type =~ /application\/pdf/i
+mimeheader __ENCRYPTED_PDF_DISP Content-Disposition =~ /attachment/i
+body __ENCRYPTED_PDF_HINT /\b(?:password\s+to\s+open|pdf\s+password|unlock\s+pdf|document\s+password)\b/i
+meta ENCRYPTED_PDF (__ENCRYPTED_PDF_TYPE && __ENCRYPTED_PDF_DISP && __ENCRYPTED_PDF_HINT)
+score ENCRYPTED_PDF 2.5
+describe ENCRYPTED_PDF Password-protected PDF attachment with unlock password in body
+endif
+
+# Embedded/suspicious SVG with script
+rawbody __SVG_INLINE /<svg\b[\s\S]{0,4000}?>[\s\S]{0,8000}?<\/svg>/i
+rawbody __SVG_SCRIPT /<script\b/i
+meta SVG_DANGEROUS (__SVG_INLINE && __SVG_SCRIPT)
+score SVG_DANGEROUS 4.5
+describe SVG_DANGEROUS SVG with embedded script (evasion/phishing risk)
+
+# --------------------------
+# === URL / DOMAIN / SHORTENER CHECKS ===
+# --------------------------
+
+# URL shorteners are also used legitimately (e.g. t.co Twitter, lnkd.in LinkedIn, bit.ly); keep low alone, escalate in combo
+uri SUSPICIOUS_URL /^https?:\/\/(?:www\.)?(?:bit\.ly|tinyurl\.com|shorte\.st|cutt\.ly|adf\.ly|is\.gd|goo\.gl|ow\.ly|bitly\.id|rb\.gy|rebrand\.ly|snip\.ly|tiny\.cc|tiny\.co|1link\.to|clk\.sh|clk\.me|clk\.ink)\//i
+score SUSPICIOUS_URL 1.2
+describe SUSPICIOUS_URL URL shortener link commonly abused in phishing
+
+meta SUSPICIOUS_SHORTLINK_PHISH (SUSPICIOUS_URL && (URGENT_SUBJ || BRAND_SPOOF || ID_BANK_SPOOF || INDONESIAN_SPAM_EXT))
+score SUSPICIOUS_SHORTLINK_PHISH 3.0
+describe SUSPICIOUS_SHORTLINK_PHISH Shortened URL combined with urgency or spoofing indicators
+
+# Excessive URL encoding obfuscation (avoid triggering on ordinary UTF-8 Indonesian/localized URLs of 3 chars)
+uri URL_ENCODED_ABUSE /[a-z0-9-]+\.[a-z]{2,6}\/(?:%[0-9A-Fa-f]{2}){8,}/i
+score URL_ENCODED_ABUSE 2.0
+describe URL_ENCODED_ABUSE Heavily URL-encoded link path (>= 8 encoded bytes)
+
+# --------------------------
+# === META / COMBO RULES ===
+# --------------------------
+
+meta HIGH_SPAM_COMBO (CRYPTO_BODY_SCAM && URGENT_SUBJ && BRAND_SPOOF) || (SUBJECT_SUSPICIOUS && SUSPICIOUS_TEXT && SUSPICIOUS_URL)
+score HIGH_SPAM_COMBO 3.5
+describe HIGH_SPAM_COMBO Multiple high-confidence spam/phishing indicators combined
+
+meta ID_SPAM_COMBO (INDONESIAN_SPAM && (ID_PINJOL_SPAM || ID_ECOMMERCE_SCAM)) || (ID_BANK_SPOOF && URGENT_SUBJ) || (QR_PHISHING && INDONESIAN_SPAM_EXT)
+score ID_SPAM_COMBO 3.0
+describe ID_SPAM_COMBO Combined Indonesian spam/phishing indicators
+
+meta AI_SOCIAL_ENGINEERING ((AI_GEN_SPAM || AI_SUBJECT) && (VOICE_SCAM || MFA_FATIGUE || QR_PHISHING))
+score AI_SOCIAL_ENGINEERING 4.0
+describe AI_SOCIAL_ENGINEERING Cold-outreach pattern combined with social engineering tactics
+
+# End of rule set

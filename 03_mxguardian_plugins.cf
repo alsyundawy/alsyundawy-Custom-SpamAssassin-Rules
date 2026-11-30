@@ -1,0 +1,82 @@
+# Curated Zero-FP Rules for MXGuardian Plugins (AttachmentDetail, ScriptInfo, ASCII)
+# Guarded with ifplugin so lint passes cleanly even if plugins are disabled per-profile.
+
+ifplugin Mail::SpamAssassin::Plugin::AttachmentDetail
+
+  # HTML attachment masquerading with non-HTML MIME type (classic HTML smuggling / malware evasion)
+  attachment  ATT_HTML_MIME_MISMATCH    name =~ /\.s?html?$/i type != text/html
+  describe    ATT_HTML_MIME_MISMATCH    HTML/HTM attachment uses mismatched non-HTML Content-Type
+  score       ATT_HTML_MIME_MISMATCH    4.0
+
+  # Executable or script hidden behind document/media double extension (e.g. invoice.pdf.js, receipt.jpg.exe)
+  attachment  ATT_DOUBLE_EXEC_EXT       name =~ /\.(?:pdf|docx?|xlsx?|pptx?|txt|csv|rtf|jpe?g|png)\.(?:exe|scr|bat|cmd|msi|com|pif|vbs|vbe|js|jse|wsf|wsh|hta|lnk|ps1|iso|img)$/i
+  describe    ATT_DOUBLE_EXEC_EXT       Attachment has dangerous double extension (document + executable/script)
+  score       ATT_DOUBLE_EXEC_EXT       5.5
+
+  # SVG masquerading under non-SVG MIME or standalone inline SVG attachment risk
+  attachment  ATT_SVG_MIME_MISMATCH     name =~ /\.svg$/i type != image/svg+xml
+  describe    ATT_SVG_MIME_MISMATCH     SVG attachment uses mismatched Content-Type
+  score       ATT_SVG_MIME_MISMATCH     3.0
+
+  # OneNote / shortcut / disk-image smuggling attachments
+  attachment  ATT_SMUGGLE_CONTAINER     name =~ /\.(?:one|hta|lnk|iso|img|vhd|vhdx|chm)$/i
+  describe    ATT_SMUGGLE_CONTAINER     High-risk container/shortcut attachment type (.one/.hta/.lnk/.iso)
+  score       ATT_SMUGGLE_CONTAINER     4.5
+
+endif # Mail::SpamAssassin::Plugin::AttachmentDetail
+
+ifplugin Mail::SpamAssassin::Plugin::ScriptInfo
+
+  # Hex-escaped obfuscated JS payload inside HTML attachment (\x41\x42... >= 12 sequences)
+  script      __SCRIPT_HEX_ESC          /\\x[0-9a-fA-F]{2}/
+  tflags      __SCRIPT_HEX_ESC          multiple maxhits=15
+  meta        SCRIPT_HTML_OBFUSC_HEX    (__SCRIPT_HEX_ESC >= 12)
+  describe    SCRIPT_HTML_OBFUSC_HEX    Heavy hex-escaped obfuscation inside HTML attachment script
+  score       SCRIPT_HTML_OBFUSC_HEX    3.5
+
+  # Base64 decode-and-execute pattern inside HTML attachment script (eval(atob(...)) / atob + fromCharCode)
+  script      SCRIPT_HTML_ATOB_EVAL     /\b(?:eval\s*\(\s*(?:window\s*\.\s*)?atob\s*\(|Function\s*\(\s*atob\s*\()/i
+  describe    SCRIPT_HTML_ATOB_EVAL     HTML attachment uses eval(atob(...)) script obfuscation
+  score       SCRIPT_HTML_ATOB_EVAL     4.5
+
+  # Phishing HTML attachment pre-populated with recipient email inside embedded JavaScript
+  script      SCRIPT_HTML_TO_EMAIL      eval:check_script_contains_email()
+  describe    SCRIPT_HTML_TO_EMAIL      HTML attachment script embeds recipient email address
+  score       SCRIPT_HTML_TO_EMAIL      3.0
+
+  # Credential exfiltration API inside HTML attachment script
+  script      SCRIPT_HTML_CRED_EXFIL    /\b(?:fetch|XMLHttpRequest|sendBeacon)\b[^;\n]{0,160}\b(?:password|passwd|pin|otp|credential)\b/i
+  describe    SCRIPT_HTML_CRED_EXFIL    HTML attachment script transmits credentials via JS network API
+  score       SCRIPT_HTML_CRED_EXFIL    4.0
+
+endif # Mail::SpamAssassin::Plugin::ScriptInfo
+
+ifplugin Mail::SpamAssassin::Plugin::ASCII
+
+  # Homoglyph / zero-width spoofing detector: matches when ASCII-folded text matches a target
+  # brand or credential phrase that was obfuscated (does NOT match plain non-obfuscated words).
+  ascii       __ASCII_BRAND_PAYPAL      /\bpaypal\b/i
+  body        __RAW_BRAND_PAYPAL        /\bpaypal\b/i
+  meta        ASCII_HOMOGLYPH_PAYPAL    (__ASCII_BRAND_PAYPAL && !__RAW_BRAND_PAYPAL)
+  describe    ASCII_HOMOGLYPH_PAYPAL    Homoglyph or zero-width obfuscated "PayPal" text
+  score       ASCII_HOMOGLYPH_PAYPAL    4.0
+
+  ascii       __ASCII_BRAND_MICROSOFT   /\bmicrosoft\b/i
+  body        __RAW_BRAND_MICROSOFT     /\bmicrosoft\b/i
+  meta        ASCII_HOMOGLYPH_MICROSOFT (__ASCII_BRAND_MICROSOFT && !__RAW_BRAND_MICROSOFT)
+  describe    ASCII_HOMOGLYPH_MICROSOFT Homoglyph or zero-width obfuscated "Microsoft" text
+  score       ASCII_HOMOGLYPH_MICROSOFT 4.0
+
+  ascii       __ASCII_BRAND_IDBANK      /\b(?:bank\s+(?:mandiri|bca|bri|bni)|tokopedia|shopee)\b/i
+  body        __RAW_BRAND_IDBANK        /\b(?:bank\s+(?:mandiri|bca|bri|bni)|tokopedia|shopee)\b/i
+  meta        ASCII_HOMOGLYPH_IDBANK    (__ASCII_BRAND_IDBANK && !__RAW_BRAND_IDBANK)
+  describe    ASCII_HOMOGLYPH_IDBANK    Homoglyph or zero-width obfuscated Indonesian bank/marketplace brand
+  score       ASCII_HOMOGLYPH_IDBANK    4.0
+
+  ascii       __ASCII_CRED_LURE         /\b(?:password\s+expired|account\s+(?:suspended|locked)|verify\s+your\s+account)\b/i
+  body        __RAW_CRED_LURE           /\b(?:password\s+expired|account\s+(?:suspended|locked)|verify\s+your\s+account)\b/i
+  meta        ASCII_HOMOGLYPH_CRED      (__ASCII_CRED_LURE && !__RAW_CRED_LURE)
+  describe    ASCII_HOMOGLYPH_CRED      Homoglyph or zero-width obfuscated credential phishing lure
+  score       ASCII_HOMOGLYPH_CRED      4.0
+
+endif # Mail::SpamAssassin::Plugin::ASCII

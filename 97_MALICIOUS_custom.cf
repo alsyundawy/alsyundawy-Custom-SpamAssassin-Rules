@@ -1,0 +1,58 @@
+# Hardened 97_MALICIOUS_custom.cf
+# Uses FromNotReplyTo plugin and low-FP redirect/URI checks.
+# Removed catastrophic +14.0 MALICIOUS_RETURNPATH_FROM_MISMATCH / MALICIOUS_FROM_RETURNPATH_MISMATCH
+# (Return-Path vs From mismatch is legitimately used by ESPs, SRS forwarders, and mailing lists,
+#  and is already tracked cleanly via FromIsNotReturnPath.pm at score 0.1).
+
+loadplugin FromNotReplyTo plugins/FromNotReplyTo.pm
+header          MALICIOUS_FROM_NOT_REPLYTO eval:check_for_from_not_reply_to()
+score           MALICIOUS_FROM_NOT_REPLYTO 0.5
+describe        MALICIOUS_FROM_NOT_REPLYTO From does not match Reply-To
+
+# OWA/EMAIL PHISH
+rawbody		KAM_OWAPHISH1	/http:\/\/.{5,30}\/owa\/service_directory\/settings\.php/i
+score		KAM_OWAPHISH1	6.0
+describe	KAM_OWAPHISH1	Malicious: Rash of OWA setting change emails for phishing
+
+# EXE LINK (properly escaped extension + path boundary)
+uri             MALICIOUS_KAM_EXEURI      /\.(?:exe|msi)(?:[?#]|$)/i
+score           MALICIOUS_KAM_EXEURI      2.5
+describe        MALICIOUS_KAM_EXEURI      Malicious: EXE/MSI embedded link
+
+# COMPRESSED FILE LINK (escaped extension boundary, mild score)
+uri             MALICIOUS_KAM_PKURI      /\.(?:zip|rar|7z)(?:[?#]|$)/i
+score           MALICIOUS_KAM_PKURI      0.5
+describe        MALICIOUS_KAM_PKURI      Compressed archive embedded link
+
+# app.box.com storage sometimes abused (kept mild to avoid FP on legitimate shared files)
+uri             MALICIOUS_BOXCOM         /^https:\/\/(?:[a-z0-9-]+\.)*app\.box\.com(?:\/|$)/i
+describe        MALICIOUS_BOXCOM         Cloud storage provider app.box.com link
+score           MALICIOUS_BOXCOM         0.5
+
+# appspot.com storage sometimes abused
+uri             MALICIOUS_APPSPOT         /^https:\/\/(?:[a-z0-9-]+\.)*appspot\.com(?:\/|$)/i
+describe        MALICIOUS_APPSPOT         Google App Engine appspot.com link
+score           MALICIOUS_APPSPOT         0.8
+
+# Google open redirect detection
+rawbody	       MALICIOUS_GOOGLE_REDIR          /https?:\/\/(?:www\.)?google\.[a-z.]{2,6}\/url\?[^\s"']*q=https?(?:%3A|:)(?:%2F|\/){2}/i
+describe       MALICIOUS_GOOGLE_REDIR          Google redirect may lead to phishing site
+score          MALICIOUS_GOOGLE_REDIR          2.5
+
+# Generic redirect detection
+uri            MALICIOUS_GENERIC_REDIR          /=https?(?:%3A|:)(?:%2F|\/){2}/i
+describe       MALICIOUS_GENERIC_REDIR          Embedded URL redirect parameter in hyperlink
+score          MALICIOUS_GENERIC_REDIR          1.0
+
+# High-abuse generic TLDs
+header 		__KAM_SOMETLD_ARE_BAD_TLD_FROM          From:addr =~ /\.(?:pw|stream|trade|bid|press|top|date)$/i
+uri		__KAM_SOMETLD_ARE_BAD_TLD_URI		/\.(?:pw|stream|trade|bid|press|top|date)(?:[\/:\?#]|$)/i
+
+meta		MALICIOUS_SOMETLD_ARE_BAD_TLD		(__KAM_SOMETLD_ARE_BAD_TLD_FROM || __KAM_SOMETLD_ARE_BAD_TLD_URI)
+describe 	MALICIOUS_SOMETLD_ARE_BAD_TLD         .stream, .trade, .pw, .top, .press, .bid & .date TLD Domain Abuse
+score 		MALICIOUS_SOMETLD_ARE_BAD_TLD         1.5
+
+# EMAIL PHISH common lure
+rawbody		REVIEW_PHISHING1	/\bReview These Messages\b/i
+score		REVIEW_PHISHING1	2.5
+describe	REVIEW_PHISHING1	Common credential phishing phrase: Review These Messages

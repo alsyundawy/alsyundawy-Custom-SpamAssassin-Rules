@@ -1,0 +1,43 @@
+########################################################################
+# EXAMPLE SENDER WELCOMELIST & BLOCKLIST (SA 4.0.2 / CWE-290 Hardened)
+# Copy to `02_whitelist-blacklist.cf` and customize for your environment:
+#   cp 02_whitelist-blacklist.cf.example 02_whitelist-blacklist.cf
+########################################################################
+
+# Explicit spam senders to block (supports blocklist_from in SA 4.0)
+# blocklist_from spammer@bad-example.tld
+# blocklist_from *@abusive-domain.example
+
+# IMPORTANT SECURITY RULE (CWE-290):
+# Always prefer `welcomelist_auth` (requires valid SPF or DKIM) for all
+# well-known brands, banks, cloud providers, and e-commerce platforms.
+# Never use bare `welcomelist_from` for public domains, because any
+# attacker can forge the From header and bypass spam filtering.
+
+# Global SaaS & Dev Platforms (Authenticated)
+welcomelist_auth *@google.com
+welcomelist_auth *@github.com
+welcomelist_auth *@noreply.github.com
+welcomelist_auth *@cloudflare.com
+welcomelist_auth *@adobe.com
+welcomelist_auth *@zoom.us
+welcomelist_auth *@namecheap.com
+
+# Indonesian Banking, E-Commerce & Public Services Examples (Authenticated)
+welcomelist_auth *@bca.co.id
+welcomelist_auth *@klikbca.com
+welcomelist_auth *@bri.co.id
+welcomelist_auth *@bankmandiri.co.id
+welcomelist_auth *@tokopedia.com
+welcomelist_auth *@shopee.co.id
+welcomelist_auth *@bukalapak.com
+welcomelist_auth *@blibli.com
+welcomelist_auth *@traveloka.com
+welcomelist_auth *@kominfo.go.id
+welcomelist_auth *@apjii.or.id
+
+# Internal / Partner Infrastructure (replace with your own domains)
+# Use welcomelist_auth whenever your partners enforce SPF/DKIM:
+# welcomelist_auth *@mail.partner.example.co.id
+# Only use welcomelist_from temporarily for legacy partners without SPF/DKIM:
+# welcomelist_from *@legacy-relay.example.net

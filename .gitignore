@@ -1,0 +1,22 @@
+# OS & tooling caches
+.DS_Store
+.ruff_cache/
+__pycache__/
+*.pyc
+*.swp
+*.swo
+*~
+
+# Sensitive local whitelists (sanitized *.cf.example templates are tracked instead)
+02_whitelist-blacklist.cf
+50_user.cf
+orion_custom.cf
+99_whitelist.cf
+
+# Local server debug logs & GPG keyring secrets
+spamlint.txt
+sa-update-keys/
+
+# Non-SpamAssassin MTA lists & legacy reference files
+*.txt
+dp-sa-rules

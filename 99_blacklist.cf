@@ -1,0 +1,56 @@
+#####################################################################################################
+### Blacklist filter 4 SpamAssassin (Hardened: removed broad generic TLDs & large ISP wildcards)  ###
+### Note: blocklist_from adds +100.0; never put entire public TLDs (.shop, .one, .xyz, .com.ua)   ###
+#####################################################################################################
+
+blocklist_from *@*.accdom.ru
+blocklist_from *@*.acsnn.ru
+blocklist_from *@*.actabox.ru
+blocklist_from *@*.actq.ru
+blocklist_from *@*.acvostok.ru
+blocklist_from *@*.akleo.ru
+blocklist_from *@*.alexpeo.ru
+blocklist_from *@*.alexpso.ru
+blocklist_from *@*.allsip.ru
+blocklist_from *@*.artbash.ru
+blocklist_from *@*.centrlic.ru
+blocklist_from *@*.curation-me.com
+blocklist_from *@*.dansco.ru
+blocklist_from *@*.deneg-dam.ru
+blocklist_from *@*.dedicat-smtpbz.com
+blocklist_from *@*.dionisauto.ru
+blocklist_from *@*.directcrm.ru
+blocklist_from *@*.elcode.ru
+blocklist_from *@*.elisrecords.ru
+blocklist_from *@*.enhost.ru
+blocklist_from *@*.faxweb.ru
+blocklist_from *@*.fotoltd.ru
+blocklist_from *@*.mbx-sender-01.ru
+blocklist_from *@*.mbx-sender-02.ru
+blocklist_from *@*.mbx-sender-03.ru
+blocklist_from *@*.lesozavodskiy.ru
+blocklist_from *@*.lukman.pl
+blocklist_from *@*.msk-seminar.ru
+blocklist_from *@*.nichiro.ru
+blocklist_from *@*.otruda-client.ru
+blocklist_from *@*.otruda-client2.ru
+blocklist_from *@*.profiemail.ru
+blocklist_from *@*.proway.tech
+blocklist_from *@*.reg178.ru
+blocklist_from *@*.rus-otruda-client.ru
+blocklist_from *@*.rusya-tasimacilik.com
+blocklist_from *@*.s-otruda-client.ru
+blocklist_from *@*-usndr.com
+blocklist_from *@100usf.com
+blocklist_from *@actq.ru
+blocklist_from *@block-metal.ru
+blocklist_from *@businesslife24.ru
+blocklist_from *@dllicer.ru
+blocklist_from *@finkont.ru
+blocklist_from *@fk-edu.ru
+blocklist_from *@fsav.ru
+blocklist_from *@mail365.ru
+blocklist_from *@mvk.ru
+blocklist_from *@roscerts.ru
+blocklist_from *@seminar-plus.ru
+blocklist_from *@zzs4kids.com

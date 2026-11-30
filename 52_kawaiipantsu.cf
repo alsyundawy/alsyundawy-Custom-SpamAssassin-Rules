@@ -1,0 +1,292 @@
+###
+##    ____          _ Apache SpamAssassin____        _
+##   / ___|   _ ___| |_ ___  _ __ ___   |  _ \ _   _| | ___  ___
+##  | |  | | | / __| __/ _ \| '_ ` _ \  | |_) | | | | |/ _ \/ __|
+##  | |__| |_| \__ \ || (_) | | | | | | |  _ <| |_| | |  __/\__ \
+##   \____\__,_|___/\__\___/|_| |_| |_| |_| \_\\__,_|_|\___||___/
+##             https://github.com/kawaiipantsu/spamassassin-rules
+##
+## Custom rule description:
+##
+## Trying to catch unwanted spam/bulk about money loaning.
+## We split it up in two sections, one most likely and one just likely.
+##
+#########################################################################
+
+
+# https://github.com/kawaiipantsu/spamassassin-rules/blob/master/rules/local-apple.cf
+
+header __PP_LOCAL_APPLE_01 From =~ /\bapple\b/i
+header __PP_LOCAL_APPLE_02 From:addr !~ /\@(?:[a-z0-9-]+\.)*apple\.(?:dk|com|co\.uk)$/i
+header __PP_LOCAL_APPLE_03 Message-ID !~ /\@(?:[a-z0-9-]+\.)*apple\.com>?\s*$/i
+header __PP_LOCAL_APPLE_04 DKIM-Signature !~ /[a-z]+/
+body   __PP_LOCAL_APPLE_05 /\b(?:appleid|apple\s+account|icloud|appstore|itunes)\b/i
+header __PP_LOCAL_APPLE_06 Subject =~ /\b(?:apple|icloud|ios|appstore|itunes|invoice|locked|suspended)\b/i
+
+meta MALICIOUS_PP_LOCAL_APPLE_PHISHING_01 (__PP_LOCAL_APPLE_01 && __PP_LOCAL_APPLE_02 && __PP_LOCAL_APPLE_03 && __PP_LOCAL_APPLE_04 && __PP_LOCAL_APPLE_05 && __PP_LOCAL_APPLE_06)
+score MALICIOUS_PP_LOCAL_APPLE_PHISHING_01 4.0
+describe MALICIOUS_PP_LOCAL_APPLE_PHISHING_01 Phishing attempt spoofing Apple emails
+
+header __PP_LOCAL_APPLE1_01 From =~ /\bapple\s+itunes\b/i
+header __PP_LOCAL_APPLE1_02 From:addr !~ /\@(?:[a-z0-9-]+\.)*apple\.(?:dk|com|co\.uk)$/i
+header __PP_LOCAL_APPLE1_03 Message-ID !~ /\@(?:[a-z0-9-]+\.)*apple\.com>?\s*$/i
+
+meta MALICIOUS_PP_LOCAL_APPLE_PHISHING_02 (__PP_LOCAL_APPLE1_01 && __PP_LOCAL_APPLE1_02 && __PP_LOCAL_APPLE1_03 && __PP_LOCAL_APPLE_06)
+score MALICIOUS_PP_LOCAL_APPLE_PHISHING_02 4.0
+describe MALICIOUS_PP_LOCAL_APPLE_PHISHING_02 Phishing attempt spoofing Apple iTunes emails
+
+
+##
+## Custom rule description:
+##
+## Trying to catch unwanted spam/bulk about money loaning.
+## We split it up in two sections, one most likely and one just likely.
+##
+#########################################################################
+# https://github.com/kawaiipantsu/spamassassin-rules/blob/master/rules/local-money.cf
+
+header   __PP_LOCAL_MONEY_1 From =~ /(loans|money)\w/i
+header   __PP_LOCAL_MONEY_2 List-Unsubscribe =~ /[a-z]+/i
+body     __PP_LOCAL_MONEY_3 /to view it online/i
+body     __PP_LOCAL_MONEY_4 /to stop receiving/i
+body     __PP_LOCAL_MONEY_5 /click here to unsubscribe/i
+
+
+meta     MALICIOUS_PP_LOCAL_MONEY_1 (( __PP_LOCAL_MONEY_1 + __PP_LOCAL_MONEY_2 + __PP_LOCAL_MONEY_3 + __PP_LOCAL_MONEY_4 + __PP_LOCAL_MONEY_5 )) > 4
+
+describe MALICIOUS_PP_LOCAL_MONEY_1 Unwanted bulk mail 
+score    MALICIOUS_PP_LOCAL_MONEY_1 5
+
+meta     MALICIOUS_PP_LOCAL_SUBSCRIPTION_HEADERS (( __PP_LOCAL_MONEY_3 + __PP_LOCAL_MONEY_4 + __PP_LOCAL_MONEY_5 )) > 2
+describe MALICIOUS_PP_LOCAL_SUBSCRIPTION_HEADERS Probably unwanted bulk email
+score    MALICIOUS_PP_LOCAL_SUBSCRIPTION_HEADERS 2
+
+header MALICIOUS_PP_LOCAL_PHP_EVAL X-PHP-Originating-Script =~ /eval\(\)\'d code/i
+describe MALICIOUS_PP_LOCAL_PHP_EVAL Eval()'ed PHP code as source
+score MALICIOUS_PP_LOCAL_PHP_EVAL 100
+
+
+
+##
+## Custom rule description:
+##
+## Basic profanity rules ...
+##
+#########################################################################
+
+
+
+header   PP_LOCAL_PROFANITY_SUBJECT_1 Subject =~ /\bCunt(s|ing)?\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_1 Subject: C word
+score    PP_LOCAL_PROFANITY_SUBJECT_1 1
+
+header   PP_LOCAL_PROFANITY_SUBJECT_2 Subject =~ /\bF(\#|\*|u)ck/i
+describe PP_LOCAL_PROFANITY_SUBJECT_2 Subject: contains obfuscated F word
+score    PP_LOCAL_PROFANITY_SUBJECT_2 2
+
+header   PP_LOCAL_PROFANITY_SUBJECT_3 Subject =~ /\bWank(s|er|ing)?\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_3 Subject: W word
+score    PP_LOCAL_PROFANITY_SUBJECT_3 1
+
+header   PP_LOCAL_PROFANITY_SUBJECT_4 Subject =~ /\bClit\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_4 Subject: Cl word
+score    PP_LOCAL_PROFANITY_SUBJECT_4 1
+
+header   PP_LOCAL_PROFANITY_SUBJECT_5 Subject =~ /\bBastard\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_5 Subject: B word
+score    PP_LOCAL_PROFANITY_SUBJECT_5 1
+
+header   PP_LOCAL_PROFANITY_SUBJECT_6 Subject =~ /\bPenis\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_6 Subject: P word
+score    PP_LOCAL_PROFANITY_SUBJECT_6 1
+
+header   PP_LOCAL_PROFANITY_SUBJECT_7 Subject =~ /\bFelch\b/i
+describe PP_LOCAL_PROFANITY_SUBJECT_7 Subject: Fe word
+score    PP_LOCAL_PROFANITY_SUBJECT_7 1
+
+body     PP_LOCAL_PROFANITY_BODY_1 /\bh0ney\b/i
+describe PP_LOCAL_PROFANITY_BODY_1 Body: h0ney
+score    PP_LOCAL_PROFANITY_BODY_1 1
+
+body     PP_LOCAL_PROFANITY_BODY_2 /\t\*ts\b/i
+describe PP_LOCAL_PROFANITY_BODY_2 Body: t_ts
+score    PP_LOCAL_PROFANITY_BODY_2 1
+
+body     PP_LOCAL_PROFANITY_BODY_3 /\bF(\#|\*|u)ck(s|er|ed|ing|buddy|buddies)?\b/i
+describe PP_LOCAL_PROFANITY_BODY_3 Body: obfuscated f*ck
+score    PP_LOCAL_PROFANITY_BODY_3 2
+
+
+
+
+###
+##    ____          _ Apache SpamAssassin____        _
+##   / ___|   _ ___| |_ ___  _ __ ___   |  _ \ _   _| | ___  ___
+##  | |  | | | / __| __/ _ \| '_ ` _ \  | |_) | | | | |/ _ \/ __|
+##  | |__| |_| \__ \ || (_) | | | | | | |  _ <| |_| | |  __/\__ \
+##   \____\__,_|___/\__\___/|_| |_| |_| |_| \_\\__,_|_|\___||___/
+##             https://github.com/kawaiipantsu/spamassassin-rules
+##
+## Custom rule description:
+##
+## Trying to catch PayPal scam mails
+##
+#########################################################################
+
+body   __PP_LOCAL_PAYPAL_01 /\bpaypal\b/i
+header __PP_LOCAL_PAYPAL_02 From =~ /\bpaypal\b/i
+header __PP_LOCAL_PAYPAL_03 From:addr !~ /\@(?:[a-z0-9-]+\.)*paypal\.[a-z.]{2,}$/i
+header __PP_LOCAL_PAYPAL_04 X-Mailer =~ /(?:outlook|express)/i
+header __PP_LOCAL_PAYPAL_05 Subject =~ /\bpaypal\b/i
+body   __PP_LOCAL_PAYPAL_06 /(?:security|normal account activities|unusual activity|limited your account|verify your account)/i
+body   __PP_LOCAL_PAYPAL_07 /Click here/i
+rawbody __PP_LOCAL_PAYPAL_08 /PP\-Correlation\-Id\:/
+
+meta MALICIOUS_PP_LOCAL_PAYPAL (__PP_LOCAL_PAYPAL_02 && __PP_LOCAL_PAYPAL_03 && !DKIM_VALID_AU && ((__PP_LOCAL_PAYPAL_01 + __PP_LOCAL_PAYPAL_04 + __PP_LOCAL_PAYPAL_05 + __PP_LOCAL_PAYPAL_06 + __PP_LOCAL_PAYPAL_07 + !__PP_LOCAL_PAYPAL_08) > 3))
+describe MALICIOUS_PP_LOCAL_PAYPAL Looks like a PayPal phishing (1)
+score MALICIOUS_PP_LOCAL_PAYPAL 4.5
+
+header __PP_LOCAL_PAYPAL2_01 From =~ /^"?PayPal\b/i
+header __PP_LOCAL_PAYPAL2_02 From:addr !~ /\@(?:[a-z0-9-]+\.)*paypal\.[a-z.]{2,}$/i
+
+describe MALICIOUS_PP_LOCAL_PAYPAL2 Looks like PayPal display-name phishing (2)
+meta MALICIOUS_PP_LOCAL_PAYPAL2 (__PP_LOCAL_PAYPAL2_01 && __PP_LOCAL_PAYPAL2_02 && __PP_LOCAL_PAYPAL_06 && !DKIM_VALID_AU)
+score MALICIOUS_PP_LOCAL_PAYPAL2 3.5
+
+# (Removed duplicate header MALICIOUS_PP_LOCAL_PHP_EVAL already defined above)
+
+# Obfuscated PHP query params (avoid +20 FP on normal query URLs)
+uri      MALICIOUS_DN_PHP_HACKURL1 /\/[a-z]+\.php\?utm_source=[a-zA-Z0-9]{10}&utm_medium=[a-zA-Z0-9]{10}&utm_campaign=[a-zA-Z0-9]{10}&utm_term=[a-zA-Z0-9]{10}&utm_content=[a-zA-Z0-9]{10}/i
+score    MALICIOUS_DN_PHP_HACKURL1 5.0
+describe MALICIOUS_DN_PHP_HACKURL1 Hacked PHP script spam link (fixed 10-char utm tokens)
+
+uri      MALICIOUS_DN_PHP_HACKURL2 /\/[a-z]{1,12}\.php\?[a-z]=[a-zA-Z0-9]{10,}(?:&[a-z0-9]{1,4}=[a-zA-Z0-9]{8,}){2,}/i
+score    MALICIOUS_DN_PHP_HACKURL2 2.0
+describe MALICIOUS_DN_PHP_HACKURL2 Hacked PHP script obfuscated spam link
+
+header MALICIOUS_VULN_PHPMAILER X-Mailer =~ /PHPMailer 5\.2\.[0-9] /i
+score MALICIOUS_VULN_PHPMAILER 2.75
+describe MALICIOUS_VULN_PHPMAILER Mail was sent from a vulnerable version of PHPMailer
+
+
+
+##
+## Custom rule description:
+##
+## More innocent servers hit by hackers using cli php to spam 
+## via Wordpress plugin
+##
+#########################################################################
+
+header   __DN_PHPSRC    X-Source =~ /\/usr\/bin\/php/
+header   __DN_PHPSRCARG1 X-Source-Args =~ /\/usr\/bin\/php/
+header   __DN_PHPSRCARG2 X-Source-Args =~ /\/usr\/sbin\/proxyexec/
+header   __DN_PHPSRCARG3 X-Source-Args =~ /\/usr\/sbin\//
+header   __DN_PHPSRCARG4 X-Source-Args =~ /\/usr\/bin\//
+header   __DN_PHPSRCDIR1 X-Source-Dir =~ /wp-content/i
+header   __DN_PHPSRCDIR2 X-Source-Dir =~ /public_html/i
+
+meta     MALICIOUS_DN_PHPSOURCE1   (__DN_PHPSRC && __DN_PHPSRCARG1 && __DN_PHPSRCDIR1)
+score    MALICIOUS_DN_PHPSOURCE1   50
+describe MALICIOUS_DN_PHPSOURCE1   Hacked WordPress sites used to spam
+
+meta     MALICIOUS_DN_PHPSOURCE2   (__DN_PHPSRCARG2 && __DN_PHPSRCDIR2)
+score    MALICIOUS_DN_PHPSOURCE2   50
+describe MALICIOUS_DN_PHPSOURCE2   Hacked VPS CageFS
+
+##
+## Custom rule description:
+##
+## PostDanmark, they got marked as spam. Lets give them a lower score.
+## We can match on the SPF header as it's correct and shows their server.
+## Received-SPF: None (mailfrom) identity=mailfrom; client-ip=193.3.69.7; helo=ecmail2.post.dk; envelope-from=sbe@ecmail.post.dk; receiver=<UNKNOWN> 
+## Let's match on helo=*.post\.dk;
+## AND
+## Let's match for a actual tracking link
+## https://tracking.postnord.com/dk/?id=781c167f:0025:75a4:7059:e891:13dbab581961597b:832168954994
+##
+#########################################################################
+
+# Authenticated PostNord & SaxoBank rules (CWE-290 fix: require SPF_PASS / DKIM_VALID_AU and valid saxobank.com host)
+header   __DN_POSTDK_01 From:addr =~ /\@(?:[a-z0-9-]+\.)*post\.dk$/i
+uri      __DN_POSTDK_02 /tracking\.postnord\.com\/dk\//
+
+meta     DN_POSTDK_1      (__DN_POSTDK_01 && (SPF_PASS || DKIM_VALID_AU))
+score    DN_POSTDK_1      -2.0
+describe DN_POSTDK_1      Authenticated Post Nord email
+
+meta     DN_POSTDK_2      (__DN_POSTDK_01 && __DN_POSTDK_02 && (SPF_PASS || DKIM_VALID_AU))
+score    DN_POSTDK_2      -3.0
+describe DN_POSTDK_2      Authenticated Post Nord tracking email
+
+header   __DN_SAXOBANK_01 From:addr =~ /\@(?:[a-z0-9-]+\.)*saxobank\.com$/i
+uri      __DN_SAXOBANK_02 /www\.onlinewebconnect\.com\/WebConnect\//
+
+meta     DN_SAXOBANK_1      (__DN_SAXOBANK_01 && (SPF_PASS || DKIM_VALID_AU))
+score    DN_SAXOBANK_1      -2.0
+describe DN_SAXOBANK_1      Authenticated SaxoBank email
+
+meta     DN_SAXOBANK_2      (__DN_SAXOBANK_01 && __DN_SAXOBANK_02 && (SPF_PASS || DKIM_VALID_AU))
+score    DN_SAXOBANK_2      -3.0
+describe DN_SAXOBANK_2      Authenticated SaxoBank notification email
+
+header PP_LOCAL_SEO_1 Subject =~ /\bsearch\s+rankings?\b/i
+describe PP_LOCAL_SEO_1 SEO ranking solicitation in subject
+score PP_LOCAL_SEO_1 1.0
+
+header PP_LOCAL_SEO_2 Message-ID =~ /servicehubmail\.com/
+describe PP_LOCAL_SEO_2 spammy headers (servicehubmail)
+score PP_LOCAL_SEO_2 2
+
+body   PP_LOCAL_SEO_3 /\b(?:Dear\s+Business\s+Owner|Hi\s+Business\s+Owner)\b/i
+describe PP_LOCAL_SEO_3 Generic B2B cold-outreach greeting
+score PP_LOCAL_SEO_3 0.8
+
+body   __PP_LOCAL_SEO_01 /\s(SEO|Search Engine Optimization)/i
+body   __PP_LOCAL_SEO_02 /\s(1st page of|page one of|first page of|top of|front page of) google/i
+body   __PP_LOCAL_SEO_03 /\s(analysis|analyze)\W/i
+body   __PP_LOCAL_SEO_04 /\s(optimize|optimizing|optimization|visibility)\W/i
+body   __PP_LOCAL_SEO_05 /\s(Ethical|Organic)\W/i
+body   __PP_LOCAL_SEO_06 /\s(ROI|sales|proposal|strategy)/i
+body   __PP_LOCAL_SEO_07 /\s(website|keywords?|ranking)/i
+body   __PP_LOCAL_SEO_08 /\s(higher|more|better) traffic/i
+body   __PP_LOCAL_SEO_09 /\s(google|bing|yahoo)/i
+
+meta PP_LOCAL_SEO_4 (( __PP_LOCAL_SEO_01 + __PP_LOCAL_SEO_02 + __PP_LOCAL_SEO_03 + __PP_LOCAL_SEO_04 + __PP_LOCAL_SEO_05 + __PP_LOCAL_SEO_06 + __PP_LOCAL_SEO_07 + __PP_LOCAL_SEO_08 + __PP_LOCAL_SEO_09 )) > 5
+
+describe PP_LOCAL_SEO_4 Body contains too many SEO optimisation words
+score    PP_LOCAL_SEO_4 2
+
+rawbody __PP_LOCAL_TOO_MUCH_SEO /\b(SEO)\b/i
+meta PP_LOCAL_TOO_MUCH_SEO __PP_LOCAL_TOO_MUCH_SEO > 10
+describe PP_LOCAL_TOO_MUCH_SEO Heavy repetition of SEO keyword (>10)
+score PP_LOCAL_TOO_MUCH_SEO 1.0
+tflags __PP_LOCAL_TOO_MUCH_SEO multiple maxhits=12
+
+meta PP_LOCAL_SEO_SUSPICIOUS (( __PP_LOCAL_SEO_01 + __PP_LOCAL_SEO_02 + __PP_LOCAL_SEO_07 + __PP_LOCAL_SEO_09 )) > 2
+describe PP_LOCAL_SEO_SUSPICIOUS Probably SEO spam
+score PP_LOCAL_SEO_SUSPICIOUS 2.0
+
+body __PP_LOCAL_TOO_MUCH_SEX /\b(fuck|ass|a\$\$|f\@ck|sex|cocky|cock|c0ck|b\@anged|b\@ng|sexy|sexual|boobies|boobs|bl0w|b10w|b00bs|s3x|\$ex|pu\$\$y)\b/i
+meta PP_LOCAL_TOO_MUCH_SEX __PP_LOCAL_TOO_MUCH_SEX >= 4
+describe PP_LOCAL_TOO_MUCH_SEX Too many uses of sexual profanity (>4)
+score PP_LOCAL_TOO_MUCH_SEX 5.0
+tflags __PP_LOCAL_TOO_MUCH_SEX multiple maxhits=5
+
+meta PP_LOCAL_DODGY_WORDS (( __PP_LOCAL_TOO_MUCH_SEX > 0 ))
+describe PP_LOCAL_DODGY_WORDS Obfuscated/explicit sexual words (informational; score counted in PP_LOCAL_TOO_MUCH_SEX)
+score PP_LOCAL_DODGY_WORDS 0.0
+
+
+body __PP_LOCAL_UNWANTED_WORDS /\b(Testosterona|metadrol|viagra|cialis|Tadalafil|sildenafil)\b/i
+meta PP_LOCAL_UNWANTED_WORDS __PP_LOCAL_UNWANTED_WORDS >= 2
+describe PP_LOCAL_UNWANTED_WORDS Unwanted words (metadrol, viagra ....)
+score PP_LOCAL_UNWANTED_WORDS 5
+tflags __PP_LOCAL_UNWANTED_WORDS multiple maxhits=3
+
+body __PP_LOCAL_SUSPECT_WORDS /\b(rock hard|erection)\b/i
+meta PP_LOCAL_SUSPECT_WORDS __PP_LOCAL_SUSPECT_WORDS >= 1
+describe PP_LOCAL_SUSPECT_WORDS suspect words (erection etc....)
+score PP_LOCAL_SUSPECT_WORDS 2
+tflags __PP_LOCAL_SUSPECT_WORDS multiple maxhits=3
+

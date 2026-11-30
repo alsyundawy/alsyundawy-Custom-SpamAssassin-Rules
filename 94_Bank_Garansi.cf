@@ -1,0 +1,33 @@
+# Scoped Indonesian Bank Guarantee / Unsolicited Offer Spam Rules (low-FP tuned)
+# Original rule set assigned +40.0 to single subject words like "Penawaran", "Pelatihan", "Borongan".
+# Scoped to suspicious unsolicited financial guarantee / loan broker phrasing without legitimate auth context.
+
+header     __BANK_GARANSI_SUBJ Subject =~ /\b(?:Jaminan Bank|Bank Garansi|Bank Guarantee|Tanpa Agunan|Surat Dukungan Bank)\b/i
+body       __BANK_GARANSI_LURE /\b(?:tanpa\s+(?:collateral|agunan)|hubungi\s+(?:wa|whatsapp)|penerbitan\s+cepat|tanpa\s+survei|provisi\s+rendah)\b/i
+meta       SPAM_BANNED1 (__BANK_GARANSI_SUBJ && __BANK_GARANSI_LURE)
+score      SPAM_BANNED1 3.5
+describe   SPAM_BANNED1 Unsolicited Bank Guarantee / Jaminan Bank broker lure
+
+header     SPAM_BANNED2 Subject =~ /\b(?:Bank Garansi|Jaminan Bank)\b.*\b(?:Tanpa Agunan|Cepat|Murah|Resmi)\b/i
+score      SPAM_BANNED2 3.0
+describe   SPAM_BANNED2 Unsolicited fast/no-collateral Bank Garansi offer in subject
+
+header     __SPAM_BANNED_OFFER Subject =~ /\b(?:Penawaran|Pelatihan|Borongan)\b/i
+body       __SPAM_BANNED_UNSOLICITED /\b(?:hubungi\s+kami\s+di\s+(?:wa|whatsapp)|penawaran\s+resmi\s+terbatas|brosur\s+terlampir|katalog\s+harga\s+terbaru)\b/i
+meta       SPAM_BANNED3 (__SPAM_BANNED_OFFER && __SPAM_BANNED_UNSOLICITED && !SPF_PASS)
+score      SPAM_BANNED3 2.0
+describe   SPAM_BANNED3 Unsolicited commercial offer/training subject without SPF pass
+
+# Preserved disabled rule names at score 0 for downstream score-override compatibility
+header     SPAM_BANNED4 Subject =~ /\bJasa\s+Pembuatan\s+(?:Bank\s+Garansi|SBU|SKK)\b/i
+score      SPAM_BANNED4 2.5
+describe   SPAM_BANNED4 Unsolicited Jaminan/SBU broker services in subject
+
+header     SPAM_BANNED5 Subject =~ /\bPelatihan\s+(?:Sertifikasi|Tender)\b.*\b(?:Gratis|Diskon\s+\d{2}%)\b/i
+score      SPAM_BANNED5 1.8
+describe   SPAM_BANNED5 Unsolicited discount training solicitation
+
+header     SPAM_BANNED6 Subject =~ /\bBorongan\s+(?:Murah|Proyek)\b.*\b(?:Hubungi|WA)\b/i
+score      SPAM_BANNED6 1.8
+describe   SPAM_BANNED6 Unsolicited contractor/borongan solicitation
+

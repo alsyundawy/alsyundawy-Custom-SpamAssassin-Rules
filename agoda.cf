@@ -1,0 +1,13 @@
+########################################################################
+# WHITELIST AGODA (Transactional Email)
+########################################################################
+
+# Whitelist berdasarkan SPF / DKIM (tahan terhadap From spoofing / CWE-290)
+welcomelist_auth *@agoda.com
+welcomelist_auth *@account.agoda.com
+welcomelist_auth *@transactional.agoda.com
+welcomelist_auth *@email.agoda.com
+welcomelist_auth *@email.transactional.agoda.com
+
+# Kurangi score (bukan bypass total) - SA 4.0 rule name: USER_IN_WELCOMELIST
+score USER_IN_WELCOMELIST -10.0

@@ -1,0 +1,132 @@
+# Short-Circuit if found in local welcomelist or ALL_TRUSTED
+ifplugin Mail::SpamAssassin::Plugin::Shortcircuit
+
+meta SC_HAM (USER_IN_WELCOMELIST || USER_IN_DEF_WELCOMELIST || USER_IN_ALL_SPAM_TO || NO_RELAYS || ALL_TRUSTED)
+priority SC_HAM -1000
+shortcircuit SC_HAM ham
+score SC_HAM -20
+
+endif
+
+rawbody     NO_HTTP   /and paste in your browser/i
+score       NO_HTTP   2.5
+describe    NO_HTTP   Link obfuscated to avoid HTTP detection
+
+body        STOCKDUMP2   /Investor Alert/i
+score       STOCKDUMP2   2.5
+describe    STOCKDUMP2   Pump and Dump Investor Alert
+
+rawbody     GEOCITIES1   /\.geocities\.com\//i
+score       GEOCITIES1   2.0
+describe    GEOCITIES1   Geocities Link
+
+rawbody     GEOCITIES2   /\.geocities\.yahoo\//i
+score       GEOCITIES2   2.0
+describe    GEOCITIES2   Geocities Link 2
+
+body        SOFTWARESPAM   /attachment message\.html/
+score       SOFTWARESPAM   4.5
+describe    SOFTWARESPAM   Suspicious message.html attachment lure
+
+rawbody     TRIPOD1   /\.tripod\.com/
+score       TRIPOD1   2.0
+describe    TRIPOD1   Tripod Link
+
+body        STOCKDUMP5   /investment advice/
+score       STOCKDUMP5   1.5
+describe    STOCKDUMP5   Unsolicited investment advice phrase
+
+header      VIRUS_SPAM   Subject =~ /^Hidden message$/i
+score       VIRUS_SPAM   5.0
+describe    VIRUS_SPAM   Potential virus/malware lure subject (Hidden message)
+
+header      VIRUS_SPAM2   Subject =~ /^Protected message$/i
+score       VIRUS_SPAM2   4.0
+describe    VIRUS_SPAM2   Potential virus/malware lure subject (Protected message)
+
+body        STOCKDUMP8   /\W[A-Z]{4}\s*\.\s*PK\s/i
+score       STOCKDUMP8   2.5
+describe    STOCKDUMP8   Pump and Dump Microcap One
+
+body        STOCKDUMP9   /\W[A-Z]{4}\s*\.\s*OB\s/i
+score       STOCKDUMP9   2.5
+describe    STOCKDUMP9   Pump and Dump Microcap Two
+
+# Thread-Index is added by virtually all Microsoft Outlook / Exchange mailers — zero-scored to avoid FP
+header      BOGUS_THREAD   ALL =~ /Thread-Index/i
+score       BOGUS_THREAD   0.0
+describe    BOGUS_THREAD   Contains Outlook Thread-Index header (informational)
+
+body        STOCKDUMP13   /Target price/i
+score       STOCKDUMP13   1.5
+describe    STOCKDUMP13   Stock target price mention
+
+rawbody     MALWARE01   /ecard number/i
+score       MALWARE01   3.0
+describe    MALWARE01   E-Card Malware Attempt
+
+rawbody     NICEG   /I am nice girl/i
+score       NICEG   4.0
+describe    NICEG   Nice Girl mail order bride lure
+
+# Disabled catastrophic DICT_DUMP_CUSTOM01..03 (matched any 7+ consecutive normal words >=4 chars, causing ~90% ham FP)
+
+header      RODENTDROPPINGS1   ALL =~ /SquirrelMail authenticated user/i
+score       RODENTDROPPINGS1   0.1
+describe    RODENTDROPPINGS1   Mail from a SquirrelMail account
+
+body        SHYSTER_ONE   /\bbarrister\b/i
+score       SHYSTER_ONE   0.5
+describe    SHYSTER_ONE   Body makes reference to barrister
+
+uri         PAGE_AD   /pagead\/iclk/i
+score       PAGE_AD   2.5
+describe    PAGE_AD   Google relay to spamvertized site
+
+uri         EXE_FILE   /\.exe(?:[?#\s"']|$)/i
+score       EXE_FILE   4.5
+describe    EXE_FILE   Link directly referencing executable (.exe)
+
+uri         BLOGSPLAT   /\b[a-z0-9-]+\.blogspot\.com(?:\/|$)/i
+score       BLOGSPLAT   0.5
+describe    BLOGSPLAT   Contains link to blogspot.com
+
+header      RODENTDROPPINGS2   ALL =~ /Internet Messaging Program \(IMP\)/
+score       RODENTDROPPINGS2  0.1
+describe    RODENTDROPPINGS2  Mail from an IMP agent
+
+####################
+# Tuned scores for active SpamAssassin 4.0 RBLs/URIBLs (removed defunct SORBS, NJABL, DSBL, split SURBL zones)
+####################
+
+score   RCVD_IN_BL_SPAMCOP_NET  3.5
+score   RCVD_IN_SBL             4.5
+score   RCVD_IN_XBL             4.5
+score   RCVD_IN_PBL             3.5
+score   HTML_TAG_BALANCE_BODY   1.2
+score   HTML_TAG_BALANCE_HEAD   1.5
+score   HTML_IMAGE_ONLY_04      2.5
+score   HTML_MESSAGE            0.1
+score   INVALID_DATE            2.5
+score   ONLINE_PHARMACY         3.5
+score   URIBL_SBL               4.5
+score   URIBL_MULTI_SURBL       4.5
+score   URIBL_BLACK             4.0
+score   SPF_HELO_PASS           -0.5
+score   SPF_PASS                -0.8
+score   RCVD_ILLEGAL_IP         3.5
+score   RATWARE_RCVD_PF         3.5
+score   BAYES_99                4.5
+score   MICROSOFT_EXECUTABLE    8.0
+score   RDNS_NONE               2.0
+score   URIBL_RHS_DOB           2.5
+score   URIBL_DBL_SPAM          4.5
+score   RCVD_IN_PSBL            3.5
+score   RP_MATCHES_RCVD         0.0
+score   RCVD_IN_BRBL_LASTEXT    4.0
+
+meta       CUSTOM_RCVD_IN_MANY (( RCVD_IN_BL_SPAMCOP_NET + RCVD_IN_SBL + RCVD_IN_XBL + RCVD_IN_PBL + RCVD_IN_PSBL + RCVD_IN_BRBL_LASTEXT + URIBL_DBL_SPAM + URIBL_BLACK ) > 2)
+describe   CUSTOM_RCVD_IN_MANY   Message hit more than 2 active RBLs/URIBLs
+score      CUSTOM_RCVD_IN_MANY 4.0
+
+# Disabled FVGT_u_HAS_2LETTERFLDR (/id/, /en/) and FVGT_s_SINGLE_LETTER ("Plan B") high-FP informational rules

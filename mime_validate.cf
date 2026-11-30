@@ -1,0 +1,54 @@
+# MIME validation
+# Optimized rules to find MIME errors common in messages
+# created by bulk mail programs.
+# Typically spam, but may also trap newsletters.
+# Version 1.3
+#   by Byteplant GmbH
+#   http://www.byteplant.com
+# download latest version here:
+#   http://antispam.byteplant.com/download/mime_validate.cf
+# --------------------------------------------------------
+
+# ASCII-0 can crash mail clients. This is an absolute NO!
+rawbody     MIME_ASCII0             /\0/
+describe    MIME_ASCII0             Message body contains ASCII-0 character
+score       MIME_ASCII0             2.0  # Skor dinaikkan karena indikator spam yang kuat
+
+# Detect improper line breaks
+# Memeriksa CR atau LF berurutan yang tidak sesuai dengan CRLF
+rawbody     __MIME_BAD_CR_CR        /\x0D\x0D/
+rawbody     __MIME_BAD_LF_LF        /\x0A\x0A/
+meta        MIME_BAD_LINEBREAK      (__MIME_BAD_CR_CR || __MIME_BAD_LF_LF)
+describe    MIME_BAD_LINEBREAK      Message body with fishy line breaks
+score       MIME_BAD_LINEBREAK      0.5
+
+# Message header contains 8-bit characters
+# Skor diturunkan untuk mengurangi false positives pada email internasional
+header      __MIME_8BIT_FROM        From:raw =~ /[\x80-\xFF]/
+header      __MIME_8BIT_SUBJECT     Subject:raw =~ /[\x80-\xFF]/
+header      __MIME_8BIT_TO          To:raw =~ /[\x80-\xFF]/
+meta        MIME_8BIT_HEADER        (__MIME_8BIT_TO || __MIME_8BIT_SUBJECT || __MIME_8BIT_FROM)
+describe    MIME_8BIT_HEADER        Message header contains 8-bit character
+score       MIME_8BIT_HEADER        0.2  # Skor diturunkan untuk mengurangi false positives
+
+# Aturan baru berdasarkan tren spam terbaru
+# Mendeteksi header MIME-Version yang hilang
+header      __HAS_MIME_VERSION      exists:MIME-Version
+meta        MIME_MISSING_VERSION    (!__HAS_MIME_VERSION)
+describe    MIME_MISSING_VERSION    Missing MIME-Version header
+score       MIME_MISSING_VERSION    0.5
+
+# Mendeteksi karakter tidak valid di header Content-Type
+header      MIME_INVALID_CTYPE      Content-Type =~ /[^\x20-\x7E]/
+describe    MIME_INVALID_CTYPE      Invalid characters in Content-Type header
+score       MIME_INVALID_CTYPE      0.5
+
+# Mendeteksi penggunaan tipe multipart yang mencurigakan
+header      MIME_SUSPICIOUS_MULTIPART Content-Type =~ /multipart\/(alternative|related)/
+describe    MIME_SUSPICIOUS_MULTIPART Suspicious use of multipart MIME types
+score       MIME_SUSPICIOUS_MULTIPART 0.3
+
+# Mendeteksi lampiran berbahaya
+body        MIME_DANGEROUS_ATTACHMENT /Content-Disposition: attachment; filename=.*\.(exe|bat|pif|scr|com|vbs|js)/i
+describe    MIME_DANGEROUS_ATTACHMENT Message contains dangerous attachment types
+score       MIME_DANGEROUS_ATTACHMENT 1.5

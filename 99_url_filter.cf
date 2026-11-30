@@ -1,0 +1,48 @@
+#####################################################################################################
+### URL filter 4 SpamAssassin (Hardened: removed blanket ccTLDs, /uploads/, CDNs, googleapis, etc) ###
+#####################################################################################################
+
+# Disabled blanket URL_FILTER_COM_UA (zero-scored to avoid ccTLD false positives)
+uri URL_FILTER_COM_UA			/\.com\.ua(?:\/|$)/i
+score URL_FILTER_COM_UA			0.0
+describe URL_FILTER_COM_UA		Informational: .com.ua domain in URI
+
+uri URL_FILTER_FISHING			/(splitcurated\.com)|(weebly\.com)/i
+score URL_FILTER_FISHING		0.8
+describe URL_FILTER_FISHING		splitcurated.com|weebly.com
+
+uri URL_FILTER_IMAGES			/(hostingkartinok\.com)|(i\.postimg\.cc)|(img\..{1,5}\.besteml\.com)|(img\.hiteml\.com)|(imgdist\.com)|(mj\.am)|(storage\.dashamail\.ru)|(vfl\.ru)/i
+score URL_FILTER_IMAGES			0.5
+describe URL_FILTER_IMAGES		Image hosting tracking links
+
+uri URL_FILTER_KURSI			/(dev-plutokrsk\.ru)|(finkont\.ru)|(fk-edu\.ru)/i
+score URL_FILTER_KURSI			3.0
+describe URL_FILTER_KURSI		dev-plutokrsk.ru|finkont.ru|fk-edu.ru
+
+uri URL_FILTER_MARKETING		/(1sender\.ru)|(amomail\.amocrm\.ru)|(cmdf5\.ru)|(comf5\.ru)|(emlmind\.com)|(rees46\.ru)|(sendibm3\.com)|(sendpromo\.email)|(simla\.(?:com|io))|(trckmg\.com)/i
+score URL_FILTER_MARKETING		1.0
+describe URL_FILTER_MARKETING	Bulk/cold marketing tracker domains
+
+uri URL_FILTER_SHORTURL			/(clck\.ru)|(cutshorturl\.info)|(goo-gl\.me)|(haa\.su)|(hm\.ru)|(qps\.ru)|(shorl\.com)|(snipr\.com)|(snipurl\.com)|(tlinks\.run)|(vk\.cc)/i
+score URL_FILTER_SHORTURL		1.5
+describe URL_FILTER_SHORTURL		Russian/regional URL shortener links
+
+uri URL_FILTER_REKLAMA 			/(c\.cpl1\.ru)|(cpl1\.ru)|(c\.cpl2\.ru)|(cpl2\.ru)|(datacloudmail\.ru)|(emlway\.com)|(geteml\.com)|(mailinetservice\.net)|(mindbox\.ru)/i
+score URL_FILTER_REKLAMA		1.0
+describe URL_FILTER_REKLAMA		Ad/tracker delivery domains (removed blanket cdn.*/ads.*)
+
+uri URL_FILTER_SEMINAR			/(1prombez\.ru)|(radislavgandapas\.com)|(seminar-inform\.ru)/i
+score URL_FILTER_SEMINAR		2.5
+describe URL_FILTER_SEMINAR		1prombez.ru|radislavgandapas.com|seminar-inform.ru
+
+uri URL_FILTER_UNSUBSCRIBE 		/(.{0,5}-usndr\.com)|(2di\.ru)|(besteml\.com)|(cssystem\.ru)|(dllicer\.ru)|(dmesp\.ru)|(emlbest\.com)|(fsclick\.ru)|(mail365\.ru)|(mailinternetsub\.com)/i
+score URL_FILTER_UNSUBSCRIBE	1.0
+describe URL_FILTER_UNSUBSCRIBE	Known Russian bulk unsubscribe trackers (removed generic /unsubscribe/ FP)
+
+uri URL_FILTER_URL 				/(abc-toulouse\.fr)|(aflink\.info)|(aparusa\.com)|(cswayhelp\.ru)|(doctor-invest\.ru)|(donevar\.ru)|(emlstart\.com)|(eventsek\.com)|(eyedesignclub\.com)|(fond\.tambov\.ru)|(gxstyle\.com)|(himtara\.com)|(j99203\.com)|(kuturie\.ru)|(manmagazin\.ru)|(mbsgroup\.ru)|(prokul\.ru)|(proway\.tech)|(sk-magazin\.ru)|(shop\.ultraseller\.ru)/i
+score URL_FILTER_URL 			1.5
+describe URL_FILTER_URL 		Unsolicited campaign domains (removed googleapis.com, blogger, blogspot, tilda)
+
+uri URL_FILTER_VEBINAR			/(webinar\.ru)|(webinar\.ru\.net)/i
+score URL_FILTER_VEBINAR		1.5
+describe URL_FILTER_VEBINAR		webinar.ru|webinar.ru.net

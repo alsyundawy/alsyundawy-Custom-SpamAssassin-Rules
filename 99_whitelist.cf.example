@@ -1,0 +1,9 @@
+########################################################################
+# EXAMPLE REGIONAL / PARTNER WELCOMELIST FILTER (SA 4.0.2)
+# Copy to `99_whitelist.cf` and customize for your organization:
+#   cp 99_whitelist.cf.example 99_whitelist.cf
+########################################################################
+
+# Add verified sender domains requiring SPF/DKIM alignment:
+# welcomelist_auth *@partner-services.example.org
+# welcomelist_auth *@noreply.billing.example.com

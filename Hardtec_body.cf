@@ -1,0 +1,106 @@
+# Hardtec Body Rules (Tuned: removed ReDoS, duplicate rules, +200 auto-kill FPs, and common word FPs)
+body     HARDTEC_BODY1        /\bdivulgue\s+(?:sua|seu)\b/i
+score    HARDTEC_BODY1        3.5
+
+body     HARDTEC_BODY2       /\baument[ae]\s+(?:seu\s+)?p(?:e|ê|Ê|&ecirc\;)nis\b/i
+score    HARDTEC_BODY2       6.0
+
+body     HARDTEC_BODY3       /\b24\s*(?:horas|hrs)\b/i
+score    HARDTEC_BODY3       0.2
+
+body     HARDTEC_BODY4       /\b(?:de|para)\s+sua\s+empresa\b/i
+score    HARDTEC_BODY4       0.2
+
+body     HARDTEC_BODY5       /\btrabalh(?:ar|e)\s+(?:a\s+partir\s+)?(?:de|em)\s+casa\b/i
+score    HARDTEC_BODY5       3.0
+
+body     HARDTEC_BODY6       /\baproveitem?\s+(?:nossa|es[st]a)\s+promo/i
+score    HARDTEC_BODY6       2.0
+
+body     HARDTEC_BODY7       /\baument(?:e|ar|ou|ando)\s+(?:(?:a\s+|o\s+)?su[ao]\s+)?(?:renda|ganho)|(?:renda|ganho|dinheiro)[\s\-]+extra\b/i
+score    HARDTEC_BODY7       3.5
+
+body     HARDTEC_BODY8       /\ba\s*partir\s+de\s+[a-z]{0,3}\$\s*[\d\.\,]+/i
+score    HARDTEC_BODY8       1.0
+
+body     HARDTEC_BODY9       /\bAg(?:e|ê|Ê|\&ecirc\;)ncia\s+de\s+(?:aproxima|modelos?)/i
+score    HARDTEC_BODY9       3.0
+
+body     HARDTEC_BODY10      /\be\s+confira\b/i
+score    HARDTEC_BODY10      0.3
+
+body     HARDTEC_BODY11      /ganhe dinheiro.{0,20}enviando e\-*mail/i
+score    HARDTEC_BODY11      8.0
+
+body     HARDTEC_BODY12      /meu nome.{0,10}inclu.{1,3}do.{0,15}sua lista de correspond.{1,3}ncia/i
+score    HARDTEC_BODY12      2.0
+
+body     HARDTEC_BODY14      /(?:mand|envi)(?:e|ou|aram|ar.{1,3}o)\s+(?:imediatamente\s*)?r\$\s*1[\,\.]00\b/i
+score    HARDTEC_BODY14      6.0
+
+body     HARDTEC_BODY15      /tenha seu site na internet/i
+score    HARDTEC_BODY15      3.0
+
+rawbody  HARDTEC_BODY16      /mala.{0,5}direta\s+de\s+e\-*mail/i
+score    HARDTEC_BODY16      4.0
+
+rawbody  HARDTEC_BODY18      /Anexo\s+or.{1,3}amento/i
+score    HARDTEC_BODY18      0.3
+
+# Removed catastrophic high-FP English keywords (save money=+30, freehand=+9, urology=+9, neurological=+8, vicious=+9, time magazine=+9, rolex=+9, casino=+9)
+rawbody  HARDTEC_BODY19      /\b(?:get|claim)\s+free\s+money\b/i
+score    HARDTEC_BODY19      3.0
+
+rawbody  HARDTEC_BODY24      /microshit/i
+score    HARDTEC_BODY24      2.0
+
+rawbody  HARDTEC_BODY29      /\bpenis\s+enlargement\b/i
+score    HARDTEC_BODY29      5.0
+
+rawbody  HARDTEC_BODY32      /oral\slozenge/i
+score    HARDTEC_BODY32      4.0
+
+rawbody  HARDTEC_BODY33      /www\.informacoesonline\.com/i
+score    HARDTEC_BODY33      8.0
+
+rawbody  HARDTEC_BODY35      /\bbuy\s+vicodin\b/i
+score    HARDTEC_BODY35      8.0
+
+rawbody  HARDTEC_BODY36      /correios\.exe/i
+score    HARDTEC_BODY36      15.0
+
+rawbody  HARDTEC_BODY37      /cartao\.exe/
+score    HARDTEC_BODY37      15.0
+
+rawbody  HARDTEC_BODY38      /ohre\.lomnicezs\.cz/i
+score    HARDTEC_BODY38      8.0
+
+rawbody  HARDTEC_BODY39      /removo\s+toda\s+e\s+qualquer\s+negativacao\s+que\s+tenha\s+em\s+seu\s+nome/i
+score    HARDTEC_BODY39      8.0
+
+rawbody  HARDTEC_BODY41      /[a-z]<![a-z]{1,16}\d{0,8}>[a-z]/
+score    HARDTEC_BODY41      2.0
+
+rawbody  HARDTEC_BODY42      /[a-z]<!--[a-z]{1,16}\d{0,8}-->[a-z]/
+score    HARDTEC_BODY42      2.0
+
+rawbody  HARDTEC_BODY43      /<iframe\b[^>]{0,200}\bsrc\s*=\s*["']?cid:/i
+score    HARDTEC_BODY43      10.0
+
+rawbody  HARDTEC_BODY45      /\b(?:sua\s+caixa\s+de\s+e-?mail\s+est[aá]\s+cheia|mailbox\s+is\s+(?:nearly\s+)?full.*verify\s+now)\b/i
+score    HARDTEC_BODY45      5.0
+
+rawbody  HARDTEC_BODY50      /O meu endere[cç]o Bitcoin/i
+score    HARDTEC_BODY50      10.0
+
+rawbody  HARDTEC_BODY51      /Informamos que foi aberto um novo processo em seu nome no TRT/i
+score    HARDTEC_BODY51      10.0
+
+rawbody  HARDTEC_BODY52      /Ol[aá],.*Segue em anexo o aviso de f[eé]rias assinado\./i
+score    HARDTEC_BODY52      10.0
+
+rawbody  HARDTEC_BODY53      /Boleto 2 Segunda via solicitada\./i
+score    HARDTEC_BODY53      5.0
+
+rawbody  HARDTEC_BODY54      /https?:\/\/solucoesadministrativas/i
+score    HARDTEC_BODY54      10.0

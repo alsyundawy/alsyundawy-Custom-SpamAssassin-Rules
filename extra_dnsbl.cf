@@ -1,0 +1,70 @@
+# Extra DNSBL / URIBL Rules (Cleaned & Tuned for SpamAssassin 4.0)
+# Removed defunct/shutdown zones:
+#   - virbl.dnsbl.bit.nl (shut down 2017)
+#   - dnsbl.inps.de (shut down 2018)
+#   - *.sorbs.net (shut down June 2024)
+#   - db.wpbl.info (shut down 2024/2025)
+#   - ix.dnsbl.manitu.net / NiXSPAM (shut down Jan 2025)
+# Removed high-false-positive ISP/range zones:
+#   - dnsbl-2.uceprotect.net, dnsbl-3.uceprotect.net
+# Deduplicated zones already loaded elsewhere:
+#   - SEM_FRESH (56_KAM.cf), HOSTKARMA (nonKAMrules.cf)
+
+# dnsbl.justspam.org
+header      RCVD_IN_JUSTSPAM    eval:check_rbl('justspam.org', 'dnsbl.justspam.org.')
+describe    RCVD_IN_JUSTSPAM    Listed in dnsbl.justspam.org
+tflags      RCVD_IN_JUSTSPAM    net
+score       RCVD_IN_JUSTSPAM    0.5
+
+# spam.dnsbl.anonmails.de (canonical definition; duplicate removed from mxroute-rules.cf)
+header      RCVD_IN_ANONMAILS   eval:check_rbl('anonmails-lastexternal', 'spam.dnsbl.anonmails.de.')
+describe    RCVD_IN_ANONMAILS   Relay is listed in spam.dnsbl.anonmails.de
+tflags      RCVD_IN_ANONMAILS   net
+score       RCVD_IN_ANONMAILS   1.5
+
+# UCEPROTECT1 (single IP only, never levels 2 or 3)
+header      RCVD_IN_UCEPROTECT1 eval:check_rbl_txt('uceprotect1-lastexternal', 'dnsbl-1.uceprotect.net.')
+describe    RCVD_IN_UCEPROTECT1 Listed in dnsbl-1.uceprotect.net
+tflags      RCVD_IN_UCEPROTECT1 net
+score       RCVD_IN_UCEPROTECT1 1.5
+
+# SEM-BACKSCATTER
+header      RCVD_IN_SEMBACKSCATTER eval:check_rbl('sembackscatter-lastexternal', 'backscatter.spameatingmonkey.net.')
+describe    RCVD_IN_SEMBACKSCATTER Received from an IP listed by SEM-BACKSCATTER
+tflags      RCVD_IN_SEMBACKSCATTER net
+score       RCVD_IN_SEMBACKSCATTER 0.5
+
+# SEM-BLACK
+header      RCVD_IN_SEMBLACK eval:check_rbl('semblack-lastexternal', 'bl.spameatingmonkey.net.')
+describe    RCVD_IN_SEMBLACK Received from an IP listed by SEM-BLACK
+tflags      RCVD_IN_SEMBLACK net
+score       RCVD_IN_SEMBLACK 2.0
+
+# SEM-URI
+urirhssub   SEM_URI uribl.spameatingmonkey.net. A 2
+body        SEM_URI eval:check_uridnsbl('SEM_URI')
+describe    SEM_URI Contains a URI listed by SEM-URI
+tflags      SEM_URI net
+score       SEM_URI 0.8
+
+# SEM-URIRED
+urirhssub   SEM_URIRED urired.spameatingmonkey.net. A 2
+body        SEM_URIRED eval:check_uridnsbl('SEM_URIRED')
+describe    SEM_URIRED Contains a URI listed by SEM-URIRED
+tflags      SEM_URIRED net
+score       SEM_URIRED 0.8
+
+# blockedservers.com
+header      RCVD_IN_BLKSRV eval:check_rbl('blockedservers-lastexternal', 'rbl.blockedservers.com.')
+describe    RCVD_IN_BLKSRV Listed in rbl.blockedservers.com
+tflags      RCVD_IN_BLKSRV net
+score       RCVD_IN_BLKSRV 1.8
+
+# Meta escalation using only active SA 4.0 RBLs/URIBLs
+meta        CUSTOM_MANY_BL (RCVD_IN_BL_SPAMCOP_NET + RCVD_IN_SBL + RCVD_IN_XBL + RCVD_IN_PBL + RCVD_IN_UCEPROTECT1 + RCVD_IN_BLKSRV + RCVD_IN_ANONMAILS + RCVD_IN_SEMBLACK + RCVD_IN_HOSTKARMA_BL + RCVD_IN_JUSTSPAM) > 2
+describe    CUSTOM_MANY_BL Message received via relay listed in more than 2 active DNSBLs
+score       CUSTOM_MANY_BL 4.5
+
+meta        CUSTOM_MANY_URIBL (URIBL_BLACK + URIBL_MULTI_SURBL + URIBL_DBL_SPAM + URIBL_DBL_PHISH + URIBL_DBL_MALWARE + URIBL_DBL_BOTNETCC + URIBL_SBL + URIBL_SBL_A + SEM_URI + SEM_FRESH + SEM_URIRED) > 2
+describe    CUSTOM_MANY_URIBL Message contains domain listed in more than 2 active URIBLs
+score       CUSTOM_MANY_URIBL 4.5

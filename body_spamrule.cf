@@ -1,0 +1,59 @@
+# Foreign charset detection rules converted to informational (score 0) so legitimate
+# international correspondence in Japanese, Russian, Chinese, Vietnamese, Hindi, Khmer,
+# Thai, or Lao is never auto-killed by +25 to +35 script penalties.
+# For policy-based language filtering, configure ok_locales / TextCat instead.
+
+body JAPANESE_CHARSET /[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}]+/
+score JAPANESE_CHARSET 0.0
+describe JAPANESE_CHARSET Informational: message body contains Japanese/CJK characters
+
+body RUSSIAN_CHARSET /[\x{0400}-\x{04FF}]+/
+score RUSSIAN_CHARSET 0.0
+describe RUSSIAN_CHARSET Informational: message body contains Cyrillic characters
+
+body CHINESE_CHARSET /[\x{4E00}-\x{9FFF}]+/
+score CHINESE_CHARSET 0.0
+describe CHINESE_CHARSET Informational: message body contains CJK ideographs
+
+body VIETNAMESE_CHARSET /[\x{0102}\x{00C2}\x{00CA}\x{00D4}\x{00E2}\x{00EA}\x{00F4}\x{1EA0}-\x{1EF9}]+/
+score VIETNAMESE_CHARSET 0.0
+describe VIETNAMESE_CHARSET Informational: message body contains Vietnamese diacritics
+
+body INDIAN_CHARSET /[\x{0900}-\x{097F}]+/
+score INDIAN_CHARSET 0.0
+describe INDIAN_CHARSET Informational: message body contains Devanagari characters
+
+body KHMER_CHARSET /[\x{1780}-\x{17FF}]+/
+score KHMER_CHARSET 0.0
+describe KHMER_CHARSET Informational: message body contains Khmer characters
+
+body THAI_CHARSET /[\x{0E00}-\x{0E7F}]+/
+score THAI_CHARSET 0.0
+describe THAI_CHARSET Informational: message body contains Thai characters
+
+body LAO_CHARSET /[\x{0E80}-\x{0EFF}]+/
+score LAO_CHARSET 0.0
+describe LAO_CHARSET Informational: message body contains Lao characters
+
+header REJECT_FOREIGN_LANGUAGES Subject =~ /[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{0400}-\x{04FF}\x{0102}\x{00C2}\x{00CA}\x{00D4}\x{00E2}\x{00EA}\x{00F4}\x{1EA0}-\x{1EF9}\x{0900}-\x{097F}\x{1780}-\x{17FF}\x{0E00}-\x{0E7F}\x{0E80}-\x{0EFF}]+/
+score REJECT_FOREIGN_LANGUAGES 0.0
+describe REJECT_FOREIGN_LANGUAGES Informational: subject contains non-Latin/diacritic script
+
+meta FOREIGN_LANGUAGE_SPAM (JAPANESE_CHARSET || RUSSIAN_CHARSET || CHINESE_CHARSET || VIETNAMESE_CHARSET || INDIAN_CHARSET || KHMER_CHARSET || THAI_CHARSET || LAO_CHARSET || REJECT_FOREIGN_LANGUAGES)
+score FOREIGN_LANGUAGE_SPAM 0.0
+describe FOREIGN_LANGUAGE_SPAM Informational: non-ASCII script detected (zero-scored to avoid FP)
+
+# Phishing lures scoped to multi-signal phrases (instead of single words like "HR Manager", "sign in", "expired", "24hours")
+body __ATTENDANCE_SUBJ_PHISH /(?i)\b(?:attendance sheet|monthly attendance|salary increase)\b/
+body __ATTENDANCE_URGE /(?i)\b(?:review immediately|confidential salary adjustment|click here to view payroll)\b/
+meta ATTENDANCE_SPAM (__ATTENDANCE_SUBJ_PHISH && __ATTENDANCE_URGE)
+score ATTENDANCE_SPAM 3.5
+describe ATTENDANCE_SPAM Phishing lure combining attendance/salary with urgent click bait
+
+body UPGRADE_AUTHENTICATION_SPAM /(?i)\bupgrade on our domain server\b.*?\b(?:click the "?Authenticate"? button|permanent loss of mailbox)\b/
+score UPGRADE_AUTHENTICATION_SPAM 3.5
+describe UPGRADE_AUTHENTICATION_SPAM Mailbox upgrade credential phishing lure
+
+body PASSWORD_EXPIRY_SPAM /(?i)(?:password to your Mailbox.*expired|System will auth?omatically log you out|Keep Current Password)/
+score PASSWORD_EXPIRY_SPAM 3.5
+describe PASSWORD_EXPIRY_SPAM Credential phishing lure for mailbox password expiration

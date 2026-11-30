@@ -1,0 +1,12 @@
+########################################################################
+# EXAMPLE LOCAL USER WELCOMELIST (SA 4.0.2)
+# Copy to `50_user.cf` and replace placeholders with your own domains:
+#   cp 50_user.cf.example 50_user.cf
+########################################################################
+
+# NOTE: Amavisd-new Perl variables (`$whitelist_sender_re`, `$bypass_spam_checks_maps`)
+# are invalid inside `/etc/mail/spamassassin/*.cf` and must NOT be placed here.
+# Use SpamAssassin 4.0 native directives instead:
+#
+# Recommended (SPF/DKIM verified, CWE-290 safe):
+# welcomelist_auth *@admin.corp.example.com

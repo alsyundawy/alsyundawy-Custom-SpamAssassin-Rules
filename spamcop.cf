@@ -1,0 +1,15 @@
+header RCVD_IN_spamcop_RBL eval:check_rbl('spamcop', 'bl.spamcop.net')
+describe RCVD_IN_spamcop_RBL Received via a relay listed by Spamcop
+tflags RCVD_IN_spamcop_RBL net
+
+header RCVD_IN_spamcop_RELAY eval:check_rbl_results_for('spamcop', '127.0.0.2')
+describe RCVD_IN_spamcop_RELAY spamcop: relay ip is convicted spammer
+tflags RCVD_IN_spamcop_RELAY net
+
+score RCVD_IN_spamcop_RBL 1.00
+score RCVD_IN_spamcop_RELAY 3.00
+
+header RCVD_IN_spamcop_HOP eval:check_rbl('spamcop-notfirsthop', 'bl.spamcop.net')
+describe RCVD_IN_spamcop_HOP Received via a relay listed by Spamcop
+tflags RCVD_IN_spamcop_HOP net
+score RCVD_IN_spamcop_HOP 1.00

@@ -1,0 +1,12 @@
+########################################################################
+# EXAMPLE AUTHENTICATED RELAY & DOMAIN WELCOMELIST (SA 4.0.2)
+# Copy to `orion_custom.cf` and replace example domains as needed:
+#   cp orion_custom.cf.example orion_custom.cf
+########################################################################
+
+# Prefer `welcomelist_auth` (requires valid SPF or DKIM) over bare `welcomelist_from`
+# welcomelist_auth *@trusted-partner.example.com
+# welcomelist_auth *.trusted-partner.example.com
+
+# If a partner sends via third-party mailers outside its primary MX, restrict relay trust explicitly:
+# welcomelist_allows_relays *@trusted-partner.example.com

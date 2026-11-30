@@ -1,0 +1,201 @@
+##
+## AK Custom Spamassassin rules
+## 94_ak_company_rules.cf - Custom rules for blocking common unsolicited mail domains for companies
+## https://github.com/alasdairkeyes/ak-custom-spamassassin-rules
+##
+
+describe    AK_COMPANY_BAILIFFS_1          From contains Direct Collection Bailiffs
+header      AK_COMPANY_BAILIFFS_1          From =~ /\@direct\-collection\-bailiffs\.co\.uk/i
+score       AK_COMPANY_BAILIFFS_1          5.0
+
+describe    AK_COMPANY_CLEANING_1          Reply-To contains NECS Cleaning mailing
+header      AK_COMPANY_CLEANING_1          Reply-To =~ /@(\w+\.)?necs\-mailing\.co\.uk/i
+score       AK_COMPANY_CLEANING_1          5.0
+
+describe    AK_COMPANY_COACHING_1          From contains Acumen Coaching
+header      AK_COMPANY_COACHING_1          From =~ /\@acumencoaching\.co\.uk/i
+score       AK_COMPANY_COACHING_1          10.0
+
+describe    AK_COMPANY_FINANCE_1           From contains Clear Business Finance
+header      AK_COMPANY_FINANCE_1           From =~ /@(\w+\.)?clearbusinessfinance\.co\.uk/i
+score       AK_COMPANY_FINANCE_1           5.0
+
+describe    AK_COMPANY_FINANCE_2           Reply-to contains Clear Business Finance
+header      AK_COMPANY_FINANCE_2           Reply-To =~ /\@clearbusinessfinance\.co\.uk/i
+score       AK_COMPANY_FINANCE_2           5.0
+
+describe    AK_COMPANY_FINANCE_3           From contains Capital On Tap
+header      AK_COMPANY_FINANCE_3           From =~ /@(\w+\.)?capitalontap-marketing.com/i
+score       AK_COMPANY_FINANCE_3           5.0
+
+describe    AK_COMPANY_FINANCE_4           Reply-to contains Capital On Tap
+header      AK_COMPANY_FINANCE_4           Reply-To =~ /\@capitalontap\-marketing\.com/i
+score       AK_COMPANY_FINANCE_4           5.0
+
+describe    AK_COMPANY_FINANCE_5           From contains Portman Finance Group
+header      AK_COMPANY_FINANCE_5           From =~ /@(\w+\.)?portmanfinancegroup\.co\.uk/i
+score       AK_COMPANY_FINANCE_5           5.0
+
+describe    AK_COMPANY_FINANCE_6           Reply-to contains Portman Finance Group
+header      AK_COMPANY_FINANCE_6           Reply-To =~ /@(\w+\.)?portmanfinancegroup\.co\.uk/i
+score       AK_COMPANY_FINANCE_6           5.0
+
+describe    AK_COMPANY_FINANCE_7           From contains Find Fund Onion
+header      AK_COMPANY_FINANCE_7           From =~ /@(\w+\.)?findfundonion\.com/i
+score       AK_COMPANY_FINANCE_7           5.0
+
+describe    AK_COMPANY_FINANCE_8           Reply-to contains Find Fund Onion
+header      AK_COMPANY_FINANCE_8           Reply-To =~ /@(\w+\.)?findfundonion\.com/i
+score       AK_COMPANY_FINANCE_8           5.0
+
+describe    AK_COMPANY_FINANCE_9           From contains Evolve Business Finance
+header      AK_COMPANY_FINANCE_9           From =~ /@(\w+\.)?evolvebusinessfinance\.com/i
+score       AK_COMPANY_FINANCE_9           5.0
+
+describe    AK_COMPANY_FINANCE_10          Reply-to contains Evolve Business Finance
+header      AK_COMPANY_FINANCE_10          Reply-To =~ /@(\w+\.)?evolvebusinessfinance\.com/i
+score       AK_COMPANY_FINANCE_10          5.0
+
+describe    AK_COMPANY_FINANCE_11          From contains Connected Finance
+header      AK_COMPANY_FINANCE_11          From =~ /@(\w+\.)?connectedfinance\.co\.uk/i
+score       AK_COMPANY_FINANCE_11          5.0
+
+describe    AK_COMPANY_FINANCE_12          Reply-to contains Connected Finance
+header      AK_COMPANY_FINANCE_12          Reply-To =~ /@(\w+\.)?connectedfinance\.co\.uk/i
+score       AK_COMPANY_FINANCE_12          5.0
+
+describe    AK_COMPANY_FINANCE_13          From contains Match Finance
+header      AK_COMPANY_FINANCE_13          From =~ /@(\w+\.)?match\-finance\.com/i
+score       AK_COMPANY_FINANCE_13          5.0
+
+describe    AK_COMPANY_FINANCE_14          Reply-to contains Match Finance
+header      AK_COMPANY_FINANCE_14          Reply-To =~ /@(\w+\.)?match\-finance\.com/i
+score       AK_COMPANY_FINANCE_14          5.0
+
+describe    AK_COMPANY_FINANCE_15          From or Reply-To contains Kensington Shaw
+header      AK_COMPANY_FINANCE_15          ALL =~ /(From|Reply-To):.*@(\w+\.)?kensingtonshaw\.co\.uk/i
+score       AK_COMPANY_FINANCE_15          6.0
+
+describe    AK_COMPANY_HEALTH_1            From contains The Health Cover domain
+header      AK_COMPANY_HEALTH_1            From =~ /@(\w+\.)?thehealthcover\.com/i
+score       AK_COMPANY_HEALTH_1            5.0
+
+describe    AK_COMPANY_HEALTH_2            Reply-to contains The Health Dover domain
+header      AK_COMPANY_HEALTH_2            Reply-To =~ /@(\w+\.)?thehealthcover\.com/i
+score       AK_COMPANY_HEALTH_2            5.0
+
+describe    AK_COMPANY_HEALTH_3            From contains Vitality Hi
+header      AK_COMPANY_HEALTH_3            From =~ /\@vitality\-hi\.co\.uk/i
+score       AK_COMPANY_HEALTH_3            5.0
+
+describe    AK_COMPANY_HEALTH_4            From or Reply-To contains Get B2B Health
+header      AK_COMPANY_HEALTH_4            ALL =~ /(From|Reply-To):.*@(\w+\.)?getb2bhealth\.co\.uk/i
+score       AK_COMPANY_HEALTH_4            7.0
+
+describe    AK_COMPANY_HOSPITALITY_1       From contains IHG Business Edge domain
+header      AK_COMPANY_HOSPITALITY_1       From =~ /@(\w+\.)?ihg\-businessedge\.co\.uk/i
+score       AK_COMPANY_HOSPITALITY_1       5.0
+
+describe    AK_COMPANY_HOSPITALITY_2       Reply-to contains IHG Business Edge domain
+header      AK_COMPANY_HOSPITALITY_2       Reply-To =~ /@(\w+\.)?ihg\-businessedge\.co\.uk/i
+score       AK_COMPANY_HOSPITALITY_2       5.0
+
+describe    AK_COMPANY_INSURANCE_1         From contains Get B2B Insurance
+header      AK_COMPANY_INSURANCE_1         From =~ /@(\w+\.)?get\-b2binsurance\.co\.uk/i
+score       AK_COMPANY_INSURANCE_1         5.0
+
+describe    AK_COMPANY_INSURANCE_2         Reply-to contains Get B2B Insurance
+header      AK_COMPANY_INSURANCE_2         Reply-To =~ /@(\w+\.)?get\-b2binsurance\.co\.uk/i
+score       AK_COMPANY_INSURANCE_2         5.0
+
+describe    AK_COMPANY_INSURANCE_3         From contains Purbeck Insurance
+header      AK_COMPANY_INSURANCE_3         From =~ /@(\w+\.)?purbeck\-insurance\.co\.uk/i
+score       AK_COMPANY_INSURANCE_3         5.0
+
+describe    AK_COMPANY_INSURANCE_4         Reply-to contains Purbeck insurance
+header      AK_COMPANY_INSURANCE_4         Reply-To =~ /@(\w+\.)?purbeck\-insurance\.co\.uk/i
+score       AK_COMPANY_INSURANCE_4         5.0
+
+describe    AK_COMPANY_INSURANCE_5         From contains Keyman Insurance
+header      AK_COMPANY_INSURANCE_5         From =~ /keyman\-insurance\.co\.uk/i
+score       AK_COMPANY_INSURANCE_5         5.0
+
+describe    AK_COMPANY_MARKETING_1         From contains Digital Marketing Agency dot tech
+header      AK_COMPANY_MARKETING_1         From =~ /@(\w+\.)?digitalmarketingagency\.tech/i
+score       AK_COMPANY_MARKETING_1         5.0
+
+describe    AK_COMPANY_MARKETING_2         From contains Add People Email
+header      AK_COMPANY_MARKETING_2         From =~ /@(\w+\.)?addpeople\-email\.co\.uk/i
+score       AK_COMPANY_MARKETING_2         5.0
+
+describe    AK_COMPANY_MARKETING_3         Reply-To contains Add People Email
+header      AK_COMPANY_MARKETING_3         Reply-To =~ /@(\w+\.)?addpeople\-email\.co\.uk/i
+score       AK_COMPANY_MARKETING_3         5.0
+
+describe    AK_COMPANY_POWER_1             From contains Greener Power SME
+header      AK_COMPANY_POWER_1             From =~ /@(\w+\.)?greener\-power\-sme\.co\.uk/i
+score       AK_COMPANY_POWER_1             5.0
+
+describe    AK_COMPANY_POWER_2             Reply-to contains Greener Power SME
+header      AK_COMPANY_POWER_2             Reply-To =~ /@(\w+\.)?greener\-power\-sme\.co\.uk/i
+score       AK_COMPANY_POWER_2             5.0
+
+describe    AK_COMPANY_POWER_3             From contains Solar Panel Solution Mailing
+header      AK_COMPANY_POWER_3             From =~ /\@solarpanelsolutionmailing\.co\.uk/i
+score       AK_COMPANY_POWER_3             5.0
+
+describe    AK_COMPANY_MAIL_REPLY_TO_1     Reply-To contains common format of reply-to used in unsolicited mail
+header      AK_COMPANY_MAIL_REPLY_TO_1     Reply-To =~ /reply\-\d{8}\-\d{7}\-\w{9}@/i
+score       AK_COMPANY_MAIL_REPLY_TO_1     10.0
+
+describe    AK_COMPANY_RECRUITMENT_1       From contains LMP Group
+header      AK_COMPANY_RECRUITMENT_1       From =~ /@(\w+\.)?lmp\-group.uk/i
+score       AK_COMPANY_RECRUITMENT_1       5.0
+
+describe    AK_COMPANY_RECRUITMENT_2       Reply-to contains LMP Group
+header      AK_COMPANY_RECRUITMENT_2       Reply-To =~ /@(\w+\.)?lmp\-group\.uk/i
+score       AK_COMPANY_RECRUITMENT_2       5.0
+
+describe    AK_COMPANY_SALES_BOOST_1       From contains PersistIQ
+header      AK_COMPANY_SALES_BOOST_1       From =~ /\@hipersistiq\.com/i
+score       AK_COMPANY_SALES_BOOST_1       10.0
+
+describe    AK_COMPANY_SALES_BOOST_2       From contains Sales Closer
+header      AK_COMPANY_SALES_BOOST_2       From =~ /\@gosalescloserdemos\.org/i
+score       AK_COMPANY_SALES_BOOST_2       10.0
+
+describe    AK_COMPANY_SECURITY_1          Reply-to contains Rydal security promo
+header      AK_COMPANY_SECURITY_1          Reply-To =~ /@(\w+\.)?rydalsecurity\-promo\.co\.uk/i
+score       AK_COMPANY_SECURITY_1          5.0
+
+describe    AK_COMPANY_SURVEYORS_1         From contains Corporate commercial Surveyors
+header      AK_COMPANY_SURVEYORS_1         From =~ /@(\w+\.)?corporatecommercialsurveyorsltd\.co\.uk/i
+score       AK_COMPANY_SURVEYORS_1         5.0
+
+describe    AK_COMPANY_SURVEYORS_2         Reply-to contains orporate commercial Surveyors
+header      AK_COMPANY_SURVEYORS_2         Reply-To =~ /@(\w+\.)?corporatecommercialsurveyorsltd\.co\.uk/i
+score       AK_COMPANY_SURVEYORS_2         5.0
+
+describe    AK_COMPANY_TRAINING_1          From contains Lavery NTG Training
+header      AK_COMPANY_TRAINING_1          From =~ /@(\w+\.)?apprenticeships\-ntgtraining\.co\.uk/i
+score       AK_COMPANY_TRAINING_1          5.0
+
+describe    AK_COMPANY_TRAINING_2          Reply-to contains Lavery NTG Training
+header      AK_COMPANY_TRAINING_2          Reply-To =~ /@(\w+\.)?apprenticeships\-ntgtraining\.co\.uk/i
+score       AK_COMPANY_TRAINING_2          5.0
+
+describe    AK_COMPANY_TRAINING_3          From contains Funded Training Solutions
+header      AK_COMPANY_TRAINING_3          From =~ /@(\w+\.)?funded\-training\-solutions\.com/i
+score       AK_COMPANY_TRAINING_3          5.0
+
+describe    AK_COMPANY_TRAINING_4          Reply-to contains Funded Training Solutions
+header      AK_COMPANY_TRAINING_4          Reply-To =~ /@(\w+\.)?funded\-training\-solutions\.com/i
+score       AK_COMPANY_TRAINING_4          5.0
+
+describe    AK_COMPANY_TRAINING_5          From contains Seed Data Solutions
+header      AK_COMPANY_TRAINING_5          From =~ /@(\w+\.)?seeddatasolutions\.com/i
+score       AK_COMPANY_TRAINING_5          5.0
+
+describe    AK_COMPANY_TRAINING_6          Reply-to contains Seed Data Solutions
+header      AK_COMPANY_TRAINING_6          Reply-To =~ /@(\w+\.)?seeddatasolutions\.com/i
+score       AK_COMPANY_TRAINING_6          5.0

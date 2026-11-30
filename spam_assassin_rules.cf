@@ -1,0 +1,151 @@
+# SpamAssassin Rules (Tuned & Hardened from woundride/spamassassin_rules)
+# Fixes:
+#  1. Removed duplicate EXP_ACCOUNT definition
+#  2. Zeroed/removed single common words on rawbody (e.g. "ORDER" matching HTML "border",
+#     "SECUR", "EXPIR", "JET", "INVOICE", "ACCOUNT", "PASSWORD", "SUPPORT", "SERVICE",
+#     "THANK", "PHOTO", "VIDEO", "ATTACHMENT", "MICROSOFT", "SISTEMA", "ADMINISTRADOR")
+#  3. Lowered/scoped legitimate cloud/SaaS/builder domains (wix, odoo, jotform, azure, workers)
+#     so legitimate ERP/form/SaaS transactional notifications are not auto-killed.
+
+# Explicit phishing phrase combinations (French/English webmail/account lures)
+body __EXP_WEBMAIL_WORD /\b(?:Webmail|Courrier\s+Web|Messagerie)\b/i
+body __EXP_QUOTA_WORD /\b(?:quota|bo[iî]te\s+(?:pleine|satur[eé]e)|compte\s+e-?mail|d[eé]sactiv[eé])\b/i
+meta EXP_WEBMAIL (__EXP_WEBMAIL_WORD && __EXP_QUOTA_WORD)
+score EXP_WEBMAIL 2.5
+describe EXP_WEBMAIL Webmail quota / deactivation phishing lure
+
+body EXP_MAIL_CORP /\bMail\s+Corporation\b/i
+score EXP_MAIL_CORP 2.0
+describe EXP_MAIL_CORP Suspect expression : Mail Corporation
+
+body EXP_OPERATIONS_WINDOWS /\bOp[eé]rations\s+Windows\b/i
+score EXP_OPERATIONS_WINDOWS 2.0
+describe EXP_OPERATIONS_WINDOWS Suspect expression : Operations Windows
+
+body EXP_COURRIER_WEB /\bCOURRIER\s+WEB\b/i
+score EXP_COURRIER_WEB 1.5
+describe EXP_COURRIER_WEB Suspect expression : COURRIER WEB
+
+body EXP_COMPTE_EMAIL /\bcompte\s+e-?mail\b/i
+score EXP_COMPTE_EMAIL 1.5
+describe EXP_COMPTE_EMAIL Suspect expression : compte email
+
+body EXP_CHRONOPOST_FAKE_MAIL /\bchronopost\@/i
+score EXP_CHRONOPOST_FAKE_MAIL 2.5
+describe EXP_CHRONOPOST_FAKE_MAIL Suspect expression : chronopost@
+
+# Explicit profanity / adult / pill / scam tokens (word-bounded body checks instead of rawbody HTML)
+body EXP_FUCK /\bfu+ck\b/i
+score EXP_FUCK 2.0
+describe EXP_FUCK Profanity expression in body
+
+body EXP_PUSSY /\bpussy\b/i
+score EXP_PUSSY 2.0
+describe EXP_PUSSY Explicit sexual term in body
+
+body EXP_PORNO /\bporno(?:graphie)?\b/i
+score EXP_PORNO 2.0
+describe EXP_PORNO Explicit pornography term in body
+
+body EXP_VIAGRA /\bviagra\b/i
+score EXP_VIAGRA 1.5
+describe EXP_VIAGRA Pharmaceutical spam keyword : viagra
+
+body EXP_MASTURB /\bmasturb/i
+score EXP_MASTURB 2.0
+describe EXP_MASTURB Explicit sexual term in body
+
+body EXP_TOMBOLA /\btombola\b/i
+score EXP_TOMBOLA 1.5
+describe EXP_TOMBOLA Lottery / tombola lure
+
+body EXP_LOTERIE /\bloterie\b/i
+score EXP_LOTERIE 2.0
+describe EXP_LOTERIE Lottery lure
+
+body EXP_FDJ /\bFDJ\b/
+score EXP_FDJ 0.8
+describe EXP_FDJ Fran\x{00e7}aise des Jeux lottery mention
+
+# Homoglyph obfuscation characters (normalized Latin lookalikes)
+body EXP_SPECM /\x{028D}/
+score EXP_SPECM 3.5
+describe EXP_SPECM Latin small letter turned w obfuscation
+
+body EXP_SPECP /\x{01F7}/
+score EXP_SPECP 3.5
+describe EXP_SPECP Latin letter Wynn obfuscation
+
+body EXP_PICCE /pi\x{010D}ce/i
+score EXP_PICCE 3.5
+describe EXP_PICCE Obfuscated keyword with caron character
+
+body EXP_AURORE_COLETTE /\bAurore-Colette\b/i
+score EXP_AURORE_COLETTE 3.5
+describe EXP_AURORE_COLETTE Known advance-fee scam sender name
+
+# Crypto keywords kept low to avoid FP on legitimate fintech/exchange alerts
+body EXP_BITCOIN /\bbitcoin\b/i
+score EXP_BITCOIN 0.5
+describe EXP_BITCOIN Body mentions bitcoin
+
+body EXP_BTC /\bBTC\b/
+score EXP_BTC 0.3
+describe EXP_BTC Body mentions BTC
+
+# Free/abused static hosting & form builders (mild informational weights in uri instead of +6.0 rawbody)
+uri URL_000WEBHOST /\.000webhost(?:app)?\.com(?:\/|$)/i
+score URL_000WEBHOST 2.0
+describe URL_000WEBHOST Free 000webhost link
+
+uri URL_YOLASITE /\.yolasite\.com(?:\/|$)/i
+score URL_YOLASITE 1.8
+describe URL_YOLASITE Free Yolasite link
+
+uri URL_UCOZ /\.ucoz\.[a-z.]{2,6}(?:\/|$)/i
+score URL_UCOZ 2.0
+describe URL_UCOZ Free uCoz hosting link
+
+uri URL_CLAN_SU /\.clan\.su(?:\/|$)/i
+score URL_CLAN_SU 2.5
+describe URL_CLAN_SU Free clan.su hosting link
+
+uri URL_TRIPOD_COM /\.tripod\.com(?:\/|$)/i
+score URL_TRIPOD_COM 1.8
+describe URL_TRIPOD_COM Legacy Tripod hosting link
+
+uri URL_WEBLIUM /\.weblium\.site(?:\/|$)/i
+score URL_WEBLIUM 1.5
+describe URL_WEBLIUM Weblium site builder link
+
+uri URL_GODADDYSITES /\.godaddysites\.com(?:\/|$)/i
+score URL_GODADDYSITES 1.0
+describe URL_GODADDYSITES GoDaddy Sites builder link
+
+uri URL_CASPIO_COM /\.caspio\.com(?:\/|$)/i
+score URL_CASPIO_COM 0.5
+describe URL_CASPIO_COM Caspio cloud app link
+
+uri URL_BLOGSPOT /\b[a-z0-9-]+\.blogspot\.[a-z.]{2,6}(?:\/|$)/i
+score URL_BLOGSPOT 0.5
+describe URL_BLOGSPOT Blogspot blog link
+
+uri URL_WIX /\.wixsite\.com(?:\/|$)/i
+score URL_WIX 0.5
+describe URL_WIX Free Wixsite link
+
+uri URL_WEEBLY /\.weebly\.com(?:\/|$)/i
+score URL_WEEBLY 0.5
+describe URL_WEEBLY Free Weebly link
+
+uri URL_JOTFORM /\bform\.jotform\.com(?:\/|$)/i
+score URL_JOTFORM 0.5
+describe URL_JOTFORM Jotform web form link
+
+uri URL_WORKERS /\.workers\.dev(?:\/|$)/i
+score URL_WORKERS 0.8
+describe URL_WORKERS Cloudflare workers.dev link
+
+uri URL_FLEEK /\.fleek\.co(?:\/|$)/i
+score URL_FLEEK 1.0
+describe URL_FLEEK Fleek hosting link
